@@ -1,0 +1,61 @@
+"""Lệnh chung của Video Edit Agent:  va <lệnh> [tham số]   (chạy `va` không tham số để xem danh sách)."""
+import os
+import runpy
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SCRIPTS = HERE / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+from common import env_bin_dirs  # noqa: E402
+
+# FFmpeg của runtime phải nằm trong PATH (mlx-whisper, Playwright, Remotion gọi trực tiếp)
+os.environ["PATH"] = os.pathsep.join(str(d) for d in env_bin_dirs()) + os.pathsep + os.environ.get("PATH", "")
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+
+COMMANDS = {
+    # lệnh: (script, tham số chèn thêm, mô tả)
+    "doctor": ("status.py", ["--doctor"], "kiểm tra máy đã cài đủ chưa"),
+    "studio-init": ("studio_init.py", [], "biến thư mục hiện tại thành studio (brand-kit/ + projects/)"),
+    "brand-new": ("brand_kit.py", ["new"], "tạo brand kit mới từ mẫu: va brand-new <ten>"),
+    "brand-colors": ("brand_kit.py", ["colors"], "lấy màu chủ đạo từ logo/ảnh: va brand-colors <ảnh>"),
+    "status": ("status.py", [], "tiến độ dự án: va status [ten]"),
+    "new": ("new_project.py", [], "tạo dự án: va new <ten> <video> --brand <b> [--script] [--broll] [--platform] [--length]"),
+    "transcribe": ("transcribe.py", [], "chuyển giọng nói → chữ"),
+    "cut-plan": ("cut_plan.py", [], "đề xuất cắt lời vấp/khoảng lặng"),
+    "apply-cuts": ("apply_cuts.py", [], "áp dụng cắt → timeline.json"),
+    "render-cut": ("render_cut.py", [], "xuất bản cắt thô (chưa phụ đề) [--preview]"),
+    "captions": ("build_captions.py", [], "chia phụ đề"),
+    "broll-scan": ("broll_scan.py", [], "quét B-roll (dự án + thư viện brand)"),
+    "broll-match": ("broll.py", ["match"], "ghép B-roll nháp"),
+    "broll-apply": ("broll.py", ["apply"], "ghi B-roll vào timeline"),
+    "gfx-list": ("graphics.py", ["list"], "danh sách câu + số từ để neo đồ hoạ [--words]"),
+    "gfx-check": ("graphics.py", ["check"], "kiểm tra đồ hoạ"),
+    "gfx-still": ("graphics.py", ["still"], "chụp 1 khung hình: va gfx-still <ten> <giây>"),
+    "gfx-gallery": ("graphics.py", ["gallery"], "ảnh mẫu mọi đồ hoạ: va gfx-gallery --brand <b>"),
+    "render": ("render.py", [], "dựng video [--preview] [--layer video|broll|overlay|music]"),
+    "studio": ("render.py", ["--studio"], "mở Remotion Studio"),
+    "export": ("export.py", [], "xuất bộ file có lớp cho CapCut/Premiere/DaVinci"),
+    "carousel-text": ("carousel.py", ["text"], "in lời thoại để viết carousel"),
+    "carousel": ("carousel.py", ["build"], "dựng carousel PNG"),
+    "analyze-ref": ("analyze_reference.py", [], "phân tích video mẫu: va analyze-ref <video> --brand <b>"),
+    "make-test": ("make_test_video.py", [], "tạo video test (chỉ Mac)"),
+}
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help", "help") or sys.argv[1] not in COMMANDS:
+        if len(sys.argv) >= 2 and sys.argv[1] not in ("-h", "--help", "help"):
+            print(f"❌ Không có lệnh '{sys.argv[1]}'.\n")
+        print("Lệnh:")
+        for k, (_, _, d) in COMMANDS.items():
+            print(f"  va {k:<14} {d}")
+        sys.exit(0 if len(sys.argv) < 2 else 1)
+    script, extra, _ = COMMANDS[sys.argv[1]]
+    sys.argv = [str(SCRIPTS / script), *extra, *sys.argv[2:]]
+    runpy.run_path(str(SCRIPTS / script), run_name="__main__")
+
+
+if __name__ == "__main__":
+    main()

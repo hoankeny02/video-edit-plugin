@@ -1,0 +1,31 @@
+---
+name: setup
+description: Cài đặt Video Edit Agent lần đầu trên máy (Mac hoặc Windows) và tạo thư mục studio. Dùng khi người dùng nói "cài đặt video agent", "setup", hoặc khi va doctor báo thiếu công cụ / "Chưa cài đặt".
+allowed-tools: Bash(va:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/va:*), Bash(node:*), Read
+---
+
+# Cài đặt
+
+Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ nếu `va` không chạy).
+
+1. **Node.js**: `node -v`. Chưa có → hướng dẫn người dùng tải bản **LTS** ở https://nodejs.org, cài như phần mềm
+   bình thường, rồi **khởi động lại Claude** và quay lại. (Agent không tự cài được vì cần quyền máy.)
+2. **Cài phần còn lại** — không cần mật khẩu/quyền admin, chạy nền, 5–15 phút tuỳ mạng:
+   ```
+   va setup
+   ```
+   Cài vào `~/.video-agent` (Windows: `%USERPROFILE%\.video-agent`): Python 3.12, FFmpeg, thư viện chuyển giọng nói,
+   Chromium (carousel), Remotion (dựng video). Dùng chung cho mọi studio, giữ nguyên khi cập nhật plugin.
+3. `va doctor` → tất cả ✅ (riêng "Model chuyển giọng nói" sẽ tự tải ~3GB ở lần đầu dùng — báo trước người dùng).
+4. **Studio**: hỏi người dùng muốn đặt ở đâu (gợi ý Mac `~/Video Studio`, Windows `C:\Users\<tên>\Video Studio`) →
+   `va studio-init "<đường-dẫn>"`. Nhắc: từ nay mở Claude Code (tab Code) **tại thư mục studio** này.
+5. Chưa có brand → chuyển sang skill **brand-setup**.
+
+## Lưu ý theo máy
+- **Mac chip Apple (M1–M4)**: chuyển giọng nói bằng mlx (chip đồ hoạ) — nhanh (~1 phút cho video 3 phút).
+- **Mac Intel / Windows**: dùng faster-whisper chạy CPU — chậm hơn nhiều (video 3 phút có thể 5–15 phút).
+  Máy yếu: dùng `va transcribe <ten> --model large-v3-turbo` (nhanh hơn ~3 lần, kém chính xác hơn chút),
+  hoặc OpenAI API (trả phí — phải hỏi trước). Không sửa file bên trong plugin.
+- **Windows**: Claude Code chạy lệnh bằng Git Bash nên `va` dùng được. Nếu người dùng tự mở CMD/PowerShell thì
+  dùng `va.cmd` trong thư mục `bin` của plugin.
+- Lỗi mạng khi cài → chạy lại `va setup` (phần đã cài sẽ được bỏ qua).

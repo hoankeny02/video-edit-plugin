@@ -1,0 +1,41 @@
+{
+  "transcribe": {
+    "backend": "auto",
+    "model": "large-v3",
+    "language": "vi",
+    "_ghi_chu": "backend: 'auto' (Mac chip Apple → mlx, máy khác → faster) | 'mlx' | 'faster' | 'openai' (trả phí, cần OPENAI_API_KEY, phải hỏi người dùng). Máy yếu: model 'large-v3-turbo' nhanh hơn ~3 lần, kém chính xác hơn chút."
+  },
+  "cut": {
+    "silence_max": 0.4,
+    "pad": 0.08,
+    "utterance_gap": 0.5,
+    "match_threshold": 70,
+    "near_best": 8,
+    "cut_off_script": true,
+    "fillers": [
+      "ờ",
+      "ơ",
+      "ờm",
+      "ừm",
+      "ưm",
+      "hừm",
+      "hmm",
+      "ừmm",
+      "uh",
+      "um",
+      "ah",
+      "ầy"
+    ]
+  },
+  "render": {
+    "fps": 30,
+    "final": [
+      1080,
+      1920
+    ],
+    "preview": [
+      540,
+      960
+    ]
+  }
+}

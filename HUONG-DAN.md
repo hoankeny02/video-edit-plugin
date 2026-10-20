@@ -1,0 +1,137 @@
+# Video Edit Agent — Hướng dẫn sử dụng
+
+Đưa video thô quay điện thoại vào, nói chuyện bằng tiếng Việt, nhận lại video dọc 9:16 hoàn chỉnh
+(cắt lời vấp, phụ đề động theo thương hiệu, B-roll, đồ hoạ) — hoặc bộ file để chỉnh tiếp trong CapCut — và carousel ảnh.
+Không cần biết code. Chạy trên máy bạn, miễn phí (trừ tuỳ chọn OpenAI API).
+
+---
+
+## 1. Cài đặt (1 lần, ~20 phút)
+
+**Cần có:** Claude app (desktop) có tab **Code**, máy **Mac** (khuyên dùng chip M1–M4) hoặc **Windows 10/11**, ổ trống **≥ 15GB**.
+
+1. **Cài Node.js**: tải bản **LTS** ở https://nodejs.org → cài như phần mềm bình thường → khởi động lại Claude.
+   *(Windows: Claude Code cần thêm **Git for Windows** — https://git-scm.com — nếu app chưa yêu cầu thì bỏ qua.)*
+2. **Cài plugin** trong Claude app → tab **Code** → nút **+** (hoặc **Plugins**) → **Add plugins / Browse plugins** →
+   thêm marketplace `<địa chỉ GitHub RBL gửi bạn>` → cài **video-edit**.
+3. Mở 1 thư mục bất kỳ trong tab Code và nói: **"cài đặt video agent"**. Agent tự cài phần còn lại
+   (Python, FFmpeg, bộ chuyển giọng nói, Remotion, Chromium) vào `~/.video-agent` — không cần mật khẩu máy.
+4. Agent hỏi nơi đặt **studio** (thư mục chứa thương hiệu + video của bạn). Gợi ý: `Video Studio` trong thư mục cá nhân.
+   **Từ đó về sau, luôn mở tab Code tại thư mục studio này.**
+
+> Lần đầu chuyển giọng nói, máy tải thêm model ~3GB (chỉ 1 lần).
+
+---
+
+## 2. Tạo thương hiệu (brand kit)
+
+Mỗi thương hiệu / khách hàng một **brand kit** riêng trong `brand-kit/<tên>/`:
+
+| File / thư mục | Chứa gì |
+|---|---|
+| `brand.json` | màu, font, kiểu phụ đề, vị trí chữ, logo, nhạc nền, zoom, chỉnh màu, tên kênh |
+| `brand.md` | giọng văn, xưng hô, quy tắc chữ, từ cấm, CTA chuẩn |
+| `logo/` | logo PNG nền trong suốt |
+| `fonts/` | font riêng (phải có dấu tiếng Việt) |
+| `music/` | nhạc nền **đã có bản quyền** |
+| `broll/` | thư viện cảnh quay dùng chung mọi video |
+| `style-refs/` | video mẫu để agent học phong cách |
+
+**Chưa có bộ nhận diện?** Nói: **"tạo brand mới cho mình"**. Agent hỏi từng bước: tên, lĩnh vực, lấy màu từ logo
+(hoặc đề xuất 3 bộ màu để chọn), font, nhạc, giọng văn — rồi gửi ảnh xem trước tất cả kiểu đồ hoạ theo màu của bạn.
+
+**Có video mẫu muốn làm giống?** Kéo video vào chat: *"làm giống phong cách video này cho brand X"*.
+
+---
+
+## 3. Dựng video
+
+Gõ **`/video-edit:edit-video`** (hoặc nói *"dựng video này giúp mình"* rồi kéo video vào).
+
+Agent hỏi **brief** 1 lần: brand nào · đăng kênh nào · dài bao nhiêu · phong cách · mục tiêu/CTA · kịch bản · B-roll.
+Rồi làm và **dừng cho bạn duyệt**:
+
+1. **Bảng cắt** (đoạn vấp, nói lặp, khoảng lặng + lý do) → **bản cắt thô** để xem trước khi làm hiệu ứng
+2. **Bảng B-roll** (câu nào dùng cảnh nào) + **cảnh còn thiếu** (agent không chèn bừa — báo bạn quay/tìm thêm)
+3. **Bảng đồ hoạ** (chữ hook, số liệu, list, CTA…)
+4. **Bản xem thử** — đã qua bước **tự kiểm tra chất lượng** (agent riêng soi chính tả, chữ bị che, đúng brand)
+5. **Xuất bản cuối** — agent **luôn hỏi** trước: chỉ MP4, hay thêm bộ file cho CapCut
+6. **Carousel** (nếu muốn) — duyệt chữ trước khi xuất ảnh
+
+Bận? Nói **"cứ làm luôn"** → agent tự quyết bước 1–4, chỉ hỏi trước khi xuất bản cuối.
+Làm dở? Gõ lại lệnh với tên video → agent làm tiếp đúng chỗ.
+
+---
+
+## 4. Câu lệnh mẫu
+
+| Bạn nói | Agent làm |
+|---|---|
+| "giữ lại đoạn 3", "cắt luôn câu cuối", "giữ nhịp chậm hơn" | sửa bảng cắt |
+| "chữ phụ đề to hơn / lên cao / 1 dòng / in hoa" | sửa kiểu phụ đề |
+| "phụ đề câu 4 sai chữ Shopee" | sửa chính tả |
+| "câu 3 dùng cảnh cửa hàng", "bỏ B-roll số 2" | sửa bảng B-roll |
+| "câu hook chữ to bay lên, nền mờ" · "số 300% nhảy lên" · "liệt kê 3 bước" · "zoom nhấn chữ miễn phí" · "CTA cuối: comment TÀI LIỆU" · "hiện tên mình ở đầu" | thêm đồ hoạ |
+| "có những kiểu đồ hoạ nào?" | gửi ảnh mẫu |
+| "bỏ nhạc video này", "nhạc nhỏ lại", "màu ấm hơn" | sửa riêng video / sửa brand |
+| "xuất cho CapCut", "cho mình file phụ đề srt" | xuất bộ file có lớp / .srt |
+| "làm carousel 8 slide, CTA là lưu bài" | carousel 1080×1350 |
+| "video X đang tới đâu?", "có những dự án nào?" | báo tiến độ |
+| "kiểm tra máy giúp mình" | kiểm tra cài đặt |
+
+---
+
+## 5. File kết quả
+
+`projects/<tên-video>/output/`
+
+| File | Dùng để |
+|---|---|
+| `final.mp4` | đăng ngay — 1080×1920, 30fps |
+| `final-preview.mp4` | bản xem thử nhẹ |
+| `cut-preview.mp4` | bản cắt thô (chưa phụ đề/hiệu ứng) |
+| `export/` | bộ file cho CapCut/Premiere/DaVinci: `1-video-cat.mp4`, `2-broll.mov`, `3-chu-va-do-hoa.mov` (nền trong suốt), `4-nhac-nen.m4a`, `phu-de.srt`, `HUONG-DAN-GHEP.txt` |
+| `carousel/` | ảnh slide + `tong-quan.png` |
+
+**Mở trong CapCut:** kéo mọi file vào timeline, **tất cả đặt tại 00:00**, xếp từ dưới lên: video cắt → B-roll → chữ & đồ hoạ;
+nhạc ở track âm thanh. *(File project CapCut gốc chưa hỗ trợ — CapCut không công bố định dạng.)*
+
+---
+
+## 6. Mẹo quay để agent cắt chuẩn
+
+- Vấp thì **dừng 1 giây rồi nói lại CẢ CÂU** — agent giữ lần nói tốt nhất/cuối cùng.
+- Có kịch bản thì cắt chính xác hơn nhiều. Nói thêm ngoài kịch bản → agent hỏi giữ hay bỏ.
+- Mic cài áo, phòng ít vang. Quay **dọc**. Chừa khoảng trống phía trên đầu (đồ hoạ hay nằm ở đó).
+
+---
+
+## 7. Mac và Windows
+
+| | Mac chip Apple (M1–M4) | Mac Intel / Windows |
+|---|---|---|
+| Chuyển giọng nói (video 3 phút) | ~1–2 phút (dùng chip đồ hoạ) | ~5–15 phút (chạy CPU) |
+| Dựng video, carousel | như nhau | như nhau (tuỳ máy) |
+| Máy chậm quá? | — | nói *"dùng bản chuyển giọng nói nhanh"* (model turbo) hoặc OpenAI API (**trả phí**, agent hỏi trước) |
+
+---
+
+## 8. Xử lý sự cố
+
+| Hiện tượng | Làm gì |
+|---|---|
+| Agent không biết lệnh / không thấy skill | Kiểm tra plugin **video-edit** đã bật (Plugins). Mở đúng thư mục studio. |
+| "Chưa cài đặt" / thiếu công cụ | Nói "cài đặt video agent" — chạy lại an toàn, phần đã cài được bỏ qua |
+| Câu kịch bản "KHÔNG TÌM THẤY" | Thường do máy nghe sai số/tên riêng — agent tự kiểm tra, bạn xác nhận |
+| Phụ đề sai chính tả | "phụ đề câu X sai chữ Y, đúng là Z" |
+| Hết ổ cứng | Xoá `projects/<video-cũ>/work/` và `output/export/` (giữ `final.mp4`) |
+| Cập nhật plugin xong bị lỗi | Nói "kiểm tra máy giúp mình" — agent tự cài lại phần thay đổi |
+
+---
+
+## 9. Bản quyền & chi phí
+
+- Mọi công cụ miễn phí, chạy trên máy bạn — **video không bị gửi lên mạng** (trừ khi bạn đồng ý dùng OpenAI API).
+- **Remotion** (bộ dựng hình): miễn phí cho **cá nhân / freelancer / công ty ≤ 3 người**. Công ty từ 4 người trở lên cần mua
+  license tại remotion.pro trước khi dùng cho công việc.
+- Nhạc, B-roll, font, logo bạn đưa vào: bạn chịu trách nhiệm bản quyền.

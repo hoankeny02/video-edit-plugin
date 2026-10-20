@@ -1,0 +1,13 @@
+{
+  "name": "rbl-tools",
+  "owner": {"name": "Run By Linh", "email": "linhtran@runbylinh.com"},
+  "metadata": {"description": "Công cụ AI của Run By Linh cho học viên và đội nội bộ"},
+  "plugins": [
+    {
+      "name": "video-edit",
+      "source": "./",
+      "description": "Agent dựng video dọc 9:16 tiếng Việt: cắt lời vấp, phụ đề theo brand, B-roll, motion graphic, xuất MP4/CapCut, carousel.",
+      "version": "1.0.0"
+    }
+  ]
+}

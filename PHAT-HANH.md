@@ -1,0 +1,50 @@
+# Phát hành & cập nhật plugin (nội bộ RBL)
+
+## Cấu trúc
+
+```
+video-edit-plugin/                ← repo GitHub — phát cho mọi người
+├── .claude-plugin/
+│   ├── plugin.json               tên "video-edit", version
+│   └── marketplace.json          marketplace "rbl-tools" (chứa chính plugin này, source "./")
+├── skills/                       edit-video · setup · brand-setup · cut-stumbles · captions · broll · motion · export · carousel
+├── agents/video-qa.md            subagent duyệt bản xem thử (chỉ đọc, chạy model sonnet)
+├── bin/va, bin/va.cmd            lệnh `va` (Mac/Linux/Git Bash · Windows CMD)
+├── engine/                       code: scripts/ (Python), remotion/ (React), carousel/, setup.sh, setup.ps1, config.json
+├── templates/                    brand kit mẫu (_mau) + CLAUDE.md cho studio
+└── HUONG-DAN.md                  hướng dẫn cho người dùng
+
+~/.video-agent/                   ← runtime trên MỖI MÁY (Python, FFmpeg, Remotion node_modules) — giữ khi cập nhật plugin
+<studio>/                         ← dữ liệu RIÊNG từng người: brand-kit/<brand>/, projects/ — KHÔNG nằm trong plugin
+```
+
+Brand kit khách hàng (RBL, Gamo, Ka Coffee…) chỉ nằm trong studio của đội RBL — **không bao giờ commit vào repo plugin**
+(repo được phát cho học viên).
+
+## Phát hành lần đầu
+
+1. Tạo repo GitHub (private nếu chỉ phát cho học viên có quyền đọc; học viên cần đăng nhập GitHub trên máy).
+2. Đẩy toàn bộ thư mục `video-edit-plugin/` lên repo.
+3. Gửi học viên: địa chỉ repo + `HUONG-DAN.md`. Họ thêm marketplace bằng địa chỉ repo, cài plugin **video-edit**.
+
+## Cập nhật
+
+1. Sửa code/skill → thử trên studio nội bộ (cài plugin từ thư mục local hoặc `claude --plugin-dir <thư-mục>`).
+2. Tăng `version` ở **cả** `plugin.json` và `marketplace.json` (ví dụ 1.0.0 → 1.1.0).
+3. Đẩy lên GitHub. Người dùng: Plugins → Marketplaces → cập nhật (hoặc bật tự cập nhật cho marketplace `rbl-tools`).
+4. Đổi thư viện Remotion (`engine/remotion/package.json`) → máy người dùng tự cài lại ở lần dựng tiếp theo.
+   Đổi `engine/requirements.txt` → nhắc người dùng chạy lại "cài đặt video agent".
+
+## Đã kiểm / chưa kiểm
+
+| | Trạng thái |
+|---|---|
+| Mac chip Apple (M4) | ✅ chạy trọn quy trình |
+| Mac Intel | ⚠️ chưa thử (setup.sh có hỗ trợ osx-64) |
+| Windows 10/11 | ⚠️ **chưa thử trên máy thật** — setup.ps1 + đường dẫn đã viết cho Windows; cần 1 máy học viên thử trước khi phát rộng |
+| Cowork | ⚠️ chưa thử — tài liệu chưa nói rõ Cowork có chạy được Python/FFmpeg/Node trên máy không |
+| CapCut nhập lớp trong suốt (.mov ProRes 4444) | ⚠️ chưa thử trong CapCut thật |
+
+## License
+Remotion: miễn phí cho cá nhân và công ty ≤ 3 người. RBL ≥ 4 người dùng cho công việc → mua Company License.
+Học viên freelancer cá nhân: miễn phí. Ghi rõ điều này khi phát plugin.

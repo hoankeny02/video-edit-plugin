@@ -1,0 +1,56 @@
+{
+  "name": "Thương hiệu mẫu",
+  "handle": "",
+  "colors": {
+    "primary": "#FF5A1F",
+    "secondary": "#1D3557",
+    "text": "#FFFFFF",
+    "highlight": "#FFD60A",
+    "dark": "#0B0B0B"
+  },
+  "font": {
+    "family": "Be Vietnam Pro",
+    "weight": 800,
+    "file": null
+  },
+  "captions": {
+    "enabled": true,
+    "style": "highlight-box",
+    "y": 0.70,
+    "fontSize": 76,
+    "maxCharsPerLine": 16,
+    "maxLines": 2,
+    "uppercase": false,
+    "textColor": "#FFFFFF",
+    "highlightColor": "#FFD60A",
+    "highlightTextColor": "#0B0B0B",
+    "strokeWidth": 10,
+    "strokeColor": "#000000",
+    "shadow": true,
+    "animation": "pop"
+  },
+  "logo": null,
+  "music": null,
+  "zoom": {
+    "intensity": 0.08,
+    "mode": "alternate"
+  },
+  "color_grade": {
+    "brightness": 1.0,
+    "contrast": 1.0,
+    "saturate": 1.0,
+    "warmth": 0
+  },
+  "_huong_dan": {
+    "file": "Mọi đường dẫn file trong brand.json tính từ thư mục brand này, ví dụ logo/logo.png.",
+    "handle": "Tên kênh hiển thị ở CTA và carousel, ví dụ @runbylinh.",
+    "colors": "Mã #RRGGBB. primary = màu chủ đạo, secondary = màu nền tối (slide hook), highlight = màu nhấn.",
+    "font.file": "null = Be Vietnam Pro có sẵn. Font khác: chép .ttf/.otf vào fonts/ rồi ghi 'fonts/ten.ttf' và đổi family. PHẢI có dấu tiếng Việt.",
+    "captions.style": "highlight-box | highlight-color | karaoke | plain",
+    "captions.y": "0 = mép trên, 1 = mép dưới. 0.70 tránh nút TikTok/Reels.",
+    "logo": "null = không logo. Bật: {\"file\": \"logo/logo.png\", \"position\": \"top-right\", \"width\": 180, \"margin\": 60, \"opacity\": 0.95}",
+    "music": "null = không nhạc. Bật: {\"file\": \"music/nhac.mp3\", \"volume\": 0.12, \"duck\": 0.45, \"fadeOut\": 1.5}",
+    "zoom": "intensity 0 = tắt; mode alternate | slow | off",
+    "color_grade": "Chỉnh màu nhẹ: brightness/contrast/saturate 1.0 = giữ nguyên (1.1 = +10%); warmth 0–0.3 = ấm hơn."
+  }
+}

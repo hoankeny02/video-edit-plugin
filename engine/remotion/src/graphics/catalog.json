@@ -1,0 +1,468 @@
+{
+  "TitlePop": {
+    "mo_ta": "Chữ tiêu đề to (câu hook), từng chữ bay lên/nảy ra; nền mờ hoặc tối phía sau.",
+    "vi_du_mo_ta": [
+      "câu hook chữ to bay lên, nền mờ",
+      "tiêu đề to giữa màn hình"
+    ],
+    "duration": 2.5,
+    "hideCaptions": true,
+    "props": {
+      "text": {
+        "type": "string",
+        "required": true,
+        "mo_ta": "Nội dung tiêu đề. Dùng \\n để xuống dòng."
+      },
+      "highlight": {
+        "type": "string[]",
+        "default": [],
+        "mo_ta": "Các chữ tô màu nhấn (brand.colors.highlight)."
+      },
+      "animation": {
+        "type": "enum",
+        "values": [
+          "fly-up",
+          "pop",
+          "typewriter"
+        ],
+        "default": "fly-up"
+      },
+      "background": {
+        "type": "enum",
+        "values": [
+          "blur",
+          "dim",
+          "none"
+        ],
+        "default": "blur"
+      },
+      "y": {
+        "type": "number",
+        "default": 0.45,
+        "mo_ta": "Vị trí dọc 0–1."
+      },
+      "size": {
+        "type": "number",
+        "default": 120
+      },
+      "uppercase": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "vi_du_props": {
+      "text": "3 mẹo làm\nvideo triệu view",
+      "highlight": [
+        "triệu",
+        "view"
+      ]
+    }
+  },
+  "KeywordBadge": {
+    "mo_ta": "Nhãn/sticker nhỏ bật ra (ví dụ 'MẸO #1', '🔥 HOT', 'MIỄN PHÍ'), nghiêng nhẹ.",
+    "vi_du_mo_ta": [
+      "hiện nhãn MẸO 1 phía trên",
+      "sticker chữ nhấn mạnh"
+    ],
+    "duration": 2.0,
+    "hideCaptions": false,
+    "props": {
+      "text": {
+        "type": "string",
+        "required": true
+      },
+      "y": {
+        "type": "number",
+        "default": 0.22
+      },
+      "x": {
+        "type": "number",
+        "default": 0.5,
+        "mo_ta": "Vị trí ngang 0–1."
+      },
+      "rotate": {
+        "type": "number",
+        "default": -4
+      },
+      "color": {
+        "type": "enum",
+        "values": [
+          "primary",
+          "highlight",
+          "dark",
+          "white"
+        ],
+        "default": "primary"
+      },
+      "size": {
+        "type": "number",
+        "default": 72
+      }
+    },
+    "vi_du_props": {
+      "text": "MẸO #1",
+      "y": 0.4
+    }
+  },
+  "CounterNumber": {
+    "mo_ta": "Số liệu nhảy từ A đến B (doanh thu, %, số người…), có nhãn bên dưới.",
+    "vi_du_mo_ta": [
+      "số 60 nhảy lên",
+      "con số 300% chạy từ 0",
+      "số liệu nhảy"
+    ],
+    "duration": 2.5,
+    "hideCaptions": true,
+    "props": {
+      "from": {
+        "type": "number",
+        "default": 0
+      },
+      "to": {
+        "type": "number",
+        "required": true
+      },
+      "prefix": {
+        "type": "string",
+        "default": ""
+      },
+      "suffix": {
+        "type": "string",
+        "default": ""
+      },
+      "decimals": {
+        "type": "number",
+        "default": 0
+      },
+      "label": {
+        "type": "string",
+        "default": ""
+      },
+      "y": {
+        "type": "number",
+        "default": 0.42
+      },
+      "background": {
+        "type": "enum",
+        "values": [
+          "blur",
+          "dim",
+          "none",
+          "card"
+        ],
+        "default": "card"
+      }
+    },
+    "vi_du_props": {
+      "from": 0,
+      "to": 300,
+      "suffix": "%",
+      "label": "Tăng trưởng đơn hàng"
+    }
+  },
+  "BulletList": {
+    "mo_ta": "Danh sách hiện lần lượt từng ý (số thứ tự / dấu tích / chấm / dấu X).",
+    "vi_du_mo_ta": [
+      "liệt kê 3 mẹo",
+      "checklist có dấu tích",
+      "list hiện dần"
+    ],
+    "duration": 4.0,
+    "hideCaptions": true,
+    "props": {
+      "title": {
+        "type": "string",
+        "default": ""
+      },
+      "items": {
+        "type": "string[]",
+        "required": true
+      },
+      "icon": {
+        "type": "enum",
+        "values": [
+          "number",
+          "check",
+          "dot",
+          "cross"
+        ],
+        "default": "check"
+      },
+      "stagger": {
+        "type": "number",
+        "default": 0.5,
+        "mo_ta": "Giây giữa 2 ý."
+      },
+      "y": {
+        "type": "number",
+        "default": 0.4
+      }
+    },
+    "vi_du_props": {
+      "title": "Checklist quay video",
+      "items": [
+        "Ánh sáng trước mặt",
+        "Mic cài áo",
+        "Quay dọc 9:16"
+      ]
+    }
+  },
+  "Arrow": {
+    "mo_ta": "Mũi tên vẽ dần chỉ vào 1 điểm trên màn hình, có thể kèm chữ.",
+    "vi_du_mo_ta": [
+      "mũi tên chỉ vào sản phẩm",
+      "mũi tên chỉ xuống nút"
+    ],
+    "duration": 2.0,
+    "hideCaptions": false,
+    "props": {
+      "toX": {
+        "type": "number",
+        "required": true,
+        "mo_ta": "Điểm mũi tên chỉ tới, 0–1 theo chiều ngang."
+      },
+      "toY": {
+        "type": "number",
+        "required": true,
+        "mo_ta": "0–1 theo chiều dọc."
+      },
+      "from": {
+        "type": "enum",
+        "values": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "default": "left"
+      },
+      "label": {
+        "type": "string",
+        "default": ""
+      },
+      "color": {
+        "type": "enum",
+        "values": [
+          "primary",
+          "highlight",
+          "white"
+        ],
+        "default": "highlight"
+      }
+    },
+    "vi_du_props": {
+      "toX": 0.55,
+      "toY": 0.6,
+      "from": "left",
+      "label": "Bấm vào đây"
+    }
+  },
+  "ZoomPunch": {
+    "mo_ta": "Phóng nhanh vào video (người nói) để nhấn mạnh 1 câu/1 từ, rồi trả về.",
+    "vi_du_mo_ta": [
+      "zoom nhấn vào chữ quan trọng",
+      "phóng to mặt khi nói câu này"
+    ],
+    "duration": 1.2,
+    "hideCaptions": false,
+    "props": {
+      "amount": {
+        "type": "number",
+        "default": 0.18,
+        "mo_ta": "Phóng thêm bao nhiêu (0.18 = 18%)."
+      },
+      "hold": {
+        "type": "boolean",
+        "default": false,
+        "mo_ta": "true = giữ độ phóng tới hết, không trả về."
+      }
+    },
+    "vi_du_props": {}
+  },
+  "LowerThird": {
+    "mo_ta": "Thanh tên + chức danh trượt vào ở góc dưới (giới thiệu người nói / khách mời).",
+    "vi_du_mo_ta": [
+      "hiện tên và chức danh",
+      "lower third giới thiệu"
+    ],
+    "duration": 3.0,
+    "hideCaptions": false,
+    "props": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "title": {
+        "type": "string",
+        "default": ""
+      },
+      "y": {
+        "type": "number",
+        "default": 0.84
+      }
+    },
+    "vi_du_props": {
+      "name": "Tên của bạn",
+      "title": "Chức danh / thương hiệu",
+      "y": 0.6
+    }
+  },
+  "CTA": {
+    "mo_ta": "Màn kêu gọi hành động cuối video: tiêu đề, dòng phụ, nút bấm nhấp nháy, tên kênh.",
+    "vi_du_mo_ta": [
+      "CTA cuối video",
+      "kêu gọi theo dõi kênh",
+      "nút đăng ký cuối"
+    ],
+    "duration": 3.0,
+    "hideCaptions": true,
+    "props": {
+      "headline": {
+        "type": "string",
+        "required": true
+      },
+      "subline": {
+        "type": "string",
+        "default": ""
+      },
+      "button": {
+        "type": "string",
+        "default": "THEO DÕI"
+      },
+      "handle": {
+        "type": "string",
+        "default": ""
+      },
+      "background": {
+        "type": "enum",
+        "values": [
+          "blur",
+          "dim",
+          "brand"
+        ],
+        "default": "blur"
+      }
+    },
+    "vi_du_props": {
+      "headline": "Theo dõi để xem thêm mẹo",
+      "subline": "Mỗi tuần 3 video mới",
+      "handle": "@tenkenh"
+    }
+  },
+  "ProgressBar": {
+    "mo_ta": "Thanh tiến trình chạy suốt video ở mép trên/dưới (giữ chân người xem).",
+    "vi_du_mo_ta": [
+      "thanh tiến trình",
+      "progress bar"
+    ],
+    "duration": null,
+    "hideCaptions": false,
+    "props": {
+      "position": {
+        "type": "enum",
+        "values": [
+          "top",
+          "bottom"
+        ],
+        "default": "top"
+      },
+      "height": {
+        "type": "number",
+        "default": 12
+      }
+    },
+    "vi_du_props": {}
+  },
+  "QuoteCard": {
+    "mo_ta": "Thẻ trích dẫn: dấu ngoặc kép lớn, câu nói, tên người nói.",
+    "vi_du_mo_ta": [
+      "trích dẫn câu nói",
+      "quote khách hàng"
+    ],
+    "duration": 3.5,
+    "hideCaptions": true,
+    "props": {
+      "quote": {
+        "type": "string",
+        "required": true
+      },
+      "author": {
+        "type": "string",
+        "default": ""
+      },
+      "y": {
+        "type": "number",
+        "default": 0.42
+      }
+    },
+    "vi_du_props": {
+      "quote": "Nội dung tốt là nội dung giải quyết đúng vấn đề của khách hàng.",
+      "author": "Khách hàng A"
+    }
+  },
+  "Compare": {
+    "mo_ta": "So sánh 2 cột: Trước/Sau, Nên/Không nên, Sai/Đúng.",
+    "vi_du_mo_ta": [
+      "so sánh trước và sau",
+      "nên và không nên"
+    ],
+    "duration": 4.0,
+    "hideCaptions": true,
+    "props": {
+      "leftTitle": {
+        "type": "string",
+        "default": "TRƯỚC"
+      },
+      "rightTitle": {
+        "type": "string",
+        "default": "SAU"
+      },
+      "left": {
+        "type": "string[]",
+        "required": true
+      },
+      "right": {
+        "type": "string[]",
+        "required": true
+      },
+      "y": {
+        "type": "number",
+        "default": 0.42
+      }
+    },
+    "vi_du_props": {
+      "left": [
+        "Quay ngang",
+        "Nói lan man",
+        "Không có CTA"
+      ],
+      "right": [
+        "Quay dọc",
+        "Vào thẳng ý chính",
+        "Kêu gọi rõ ràng"
+      ],
+      "leftTitle": "KHÔNG NÊN",
+      "rightTitle": "NÊN"
+    }
+  },
+  "Flash": {
+    "mo_ta": "Chớp sáng / quét màu chuyển cảnh nhanh (đánh dấu ý mới).",
+    "vi_du_mo_ta": [
+      "chớp trắng chuyển ý",
+      "hiệu ứng chuyển cảnh"
+    ],
+    "duration": 0.35,
+    "hideCaptions": false,
+    "props": {
+      "style": {
+        "type": "enum",
+        "values": [
+          "white",
+          "swipe"
+        ],
+        "default": "white"
+      }
+    },
+    "vi_du_props": {}
+  }
+}

@@ -1,0 +1,74 @@
+/* Mẫu carousel 1080×1350. Màu/font được chèn từ brand.json qua biến CSS (xem scripts/carousel.py). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #222; font-family: var(--font), "Be Vietnam Pro", sans-serif; }
+
+.slide {
+  width: 1080px; height: 1350px; position: relative; overflow: hidden;
+  padding: 190px 96px 170px; display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink);
+  margin-bottom: 20px;
+}
+.slide.dark { background: radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--secondary) 75%, #fff 8%) 0%, var(--secondary) 55%, color-mix(in srgb, var(--secondary) 80%, #000) 100%); color: #fff; }
+.slide.brand { background: radial-gradient(120% 90% at 15% 0%, color-mix(in srgb, var(--primary) 85%, #fff) 0%, var(--primary) 60%, color-mix(in srgb, var(--primary) 80%, #000) 100%); color: #fff; }
+
+/* Ảnh nền (khung hình từ video) */
+.bg-photo { position: absolute; inset: 0; background-size: cover; background-position: center 30%; }
+.bg-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.55) 35%, rgba(0,0,0,.9) 100%); }
+.slide > *:not(.bg-photo):not(.footer):not(.top) { position: relative; z-index: 1; }
+
+/* Khung trên / dưới */
+.top { position: absolute; z-index: 2; top: 64px; left: 96px; right: 96px; display: flex; justify-content: space-between; align-items: center; height: 70px; }
+.logo { height: 60px; }
+.brandname { font-weight: 800; font-size: 30px; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+.footer { position: absolute; left: 96px; right: 96px; bottom: 60px; display: flex; justify-content: space-between; align-items: center; font-size: 30px; font-weight: 600; z-index: 2; }
+.footer .handle { opacity: .7; }
+.footer .page { opacity: .55; font-variant-numeric: tabular-nums; }
+.swipe { background: var(--primary); color: #fff; padding: 14px 30px; border-radius: 999px; font-weight: 800; font-size: 30px; }
+.brand .swipe, .dark .swipe { background: #fff; color: var(--secondary); }
+
+/* Chữ */
+.kicker { display: inline-block; align-self: flex-start; background: var(--highlight); color: var(--dark); font-weight: 800; font-size: 34px; padding: 12px 28px; border-radius: 14px; margin-bottom: 44px; text-transform: uppercase; letter-spacing: .03em; }
+.title { font-weight: 900; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
+.body { text-wrap: pretty; }
+.title mark, .body mark, .item mark { background: none; color: var(--accent); }
+.dark .title mark, .brand .title mark { color: var(--highlight); }
+.body { font-weight: 500; font-size: 44px; line-height: 1.4; opacity: .82; margin-top: 44px; }
+.fit { overflow: hidden; }
+
+/* hook */
+.hook .content { margin-top: auto; margin-bottom: 40px; display: flex; flex-direction: column; }
+.hook .title { font-size: 128px; max-height: 760px; }
+.hook .body { font-size: 46px; }
+
+/* point, list, quote: căn giữa theo chiều dọc */
+.point, .list, .quote { justify-content: center; }
+
+/* point */
+.point .num { width: 150px; height: 150px; border-radius: 40px; background: var(--primary); color: #fff; font-weight: 900; font-size: 90px; display: flex; align-items: center; justify-content: center; margin-bottom: 56px; box-shadow: 0 20px 50px color-mix(in srgb, var(--primary) 40%, transparent); }
+.point .title { font-size: 96px; max-height: 480px; }
+.point .body { max-height: 400px; font-size: 50px; }
+.point .photo { margin-top: 56px; height: 380px; border-radius: 32px; background-size: cover; background-position: center 30%; }
+
+/* list */
+.list .title { font-size: 80px; max-height: 300px; margin-bottom: 60px; }
+.list .items { display: flex; flex-direction: column; gap: 34px; }
+.list .item { display: flex; gap: 32px; align-items: flex-start; font-size: 56px; font-weight: 700; line-height: 1.25; }
+.list .item .ic { flex: 0 0 76px; height: 76px; border-radius: 38px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; margin-top: -4px; }
+
+/* stat */
+.stat .content { margin: auto 0; text-align: center; }
+.stat .value { font-weight: 900; font-size: 250px; line-height: 1; color: var(--accent); letter-spacing: -0.03em; white-space: nowrap; }
+.stat .title { font-size: 64px; margin-top: 40px; }
+.stat .body { margin-top: 30px; }
+
+/* quote */
+.quote .mark-q { font-weight: 900; font-size: 300px; line-height: .8; color: var(--accent); height: 180px; }
+.quote .title { font-size: 76px; font-weight: 800; max-height: 760px; }
+.quote .author { margin-top: 50px; font-size: 40px; font-weight: 700; color: var(--accent); }
+
+/* cta */
+.cta .content { margin: auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cta .title { font-size: 104px; max-height: 560px; }
+.cta .body { opacity: .9; }
+.cta .button { margin-top: 70px; background: #fff; color: var(--primary); font-weight: 900; font-size: 54px; padding: 32px 80px; border-radius: 999px; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+.cta .handle-big { margin-top: 44px; font-size: 44px; font-weight: 800; color: var(--highlight); }
