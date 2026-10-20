@@ -21,6 +21,13 @@ video-edit-plugin/                ← repo GitHub — phát cho mọi người
 Brand kit khách hàng (RBL, Gamo, Ka Coffee…) chỉ nằm trong studio của đội RBL — **không bao giờ commit vào repo plugin**
 (repo được phát cho học viên).
 
+## Repo
+
+**https://github.com/linhtranworkcontact-alt/video-edit-plugin** (private). Marketplace: `linhtranworkcontact-alt/video-edit-plugin`
+→ plugin `video-edit@rbl-tools`.
+Cho học viên dùng: mời tài khoản GitHub của họ vào repo (Settings → Collaborators, quyền Read) — hoặc chuyển repo sang
+public nếu muốn ai cũng cài được (khi đó không cần mời).
+
 ## Phát hành lần đầu
 
 1. Tạo repo GitHub (private nếu chỉ phát cho học viên có quyền đọc; học viên cần đăng nhập GitHub trên máy).

@@ -13,7 +13,8 @@ Không cần biết code. Chạy trên máy bạn, miễn phí (trừ tuỳ ch�
 1. **Cài Node.js**: tải bản **LTS** ở https://nodejs.org → cài như phần mềm bình thường → khởi động lại Claude.
    *(Windows: Claude Code cần thêm **Git for Windows** — https://git-scm.com — nếu app chưa yêu cầu thì bỏ qua.)*
 2. **Cài plugin** trong Claude app → tab **Code** → nút **+** (hoặc **Plugins**) → **Add plugins / Browse plugins** →
-   thêm marketplace `<địa chỉ GitHub RBL gửi bạn>` → cài **video-edit**.
+   thêm marketplace **`linhtranworkcontact-alt/video-edit-plugin`** → cài **video-edit**.
+   *(Repo đang để riêng tư: tài khoản GitHub của bạn cần được RBL mời vào repo, và máy phải đăng nhập GitHub.)*
 3. Mở 1 thư mục bất kỳ trong tab Code và nói: **"cài đặt video agent"**. Agent tự cài phần còn lại
    (Python, FFmpeg, bộ chuyển giọng nói, Remotion, Chromium) vào `~/.video-agent` — không cần mật khẩu máy.
 4. Agent hỏi nơi đặt **studio** (thư mục chứa thương hiệu + video của bạn). Gợi ý: `Video Studio` trong thư mục cá nhân.
