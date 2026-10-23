@@ -109,6 +109,10 @@ Nói "nối Drive" và dán link thư mục **Media Assets/02 Video** của bran
 Mỗi video có mã **VD-YYMMDD-NN**. Video lớn không đi qua Claude được → agent tạo sẵn thư mục, gửi link, **bạn kéo file vào**,
 rồi agent kiểm lại tên + dung lượng trên Drive mới báo "đã bàn giao". Máy có Google Drive for Desktop thì agent chép thẳng.
 
+### Sheet "Hệ thống Dựng video" (tuỳ chọn)
+Nói "nối Sheet" và dán link Sheet trong `02 Video`. Agent tự ghi tiến độ từng video: tab 01 (brief, trạng thái, bước đang làm,
+duyệt, link), tab 02 (tư liệu trên Drive), tab 03 (nhật ký từng bước). Agent chỉ ghi ô nó đổi — ô bạn tự ghi được giữ nguyên.
+
 ---
 
 ## 6. Mẹo quay để agent cắt chuẩn

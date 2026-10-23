@@ -18,6 +18,7 @@ Mọi lệnh chạy trong **thư mục studio** của người dùng (có file `
    (học viên mới thường rơi vào trường hợp này).
 4. `va drive status` → studio đã nối Google Drive (`Media Assets/02 Video`) chưa. Chưa nối → hỏi 1 câu có muốn nối không
    (skill **drive** mục A); không muốn thì bỏ qua, mọi bước dựng vẫn chạy.
+5. `va sheet status` → đã nối Sheet "Hệ thống Dựng video" chưa (skill **sheet**). Đã nối → `va sheet pull-plan` + pull đầu phiên.
 
 ## Bước 1 — Brief (LUÔN hỏi trước khi làm, gộp thành 1 lần hỏi)
 Dùng AskUserQuestion nếu có, hỏi những gì còn thiếu:
@@ -46,13 +47,15 @@ Việc từ Agent Content → luôn có `--ct`. Dự án đã có → `va status
 | 3 | B-roll (dự án + thư viện brand) | **broll** | ⏸ Duyệt bảng B-roll + cảnh còn thiếu |
 | 4 | Motion graphic theo brief/brand | **motion** | ⏸ Duyệt bảng đồ hoạ (gộp với bước 3 nếu được) |
 | 5 | Bản xem thử `va render <ten> --preview` | — | — |
-| 6 | **Duyệt chất lượng**: gọi subagent **video-qa** (Agent tool, subagent `video-edit:video-qa`) với tên dự án | — | Sửa các lỗi ❌ nó báo, dựng lại bản xem thử nếu có sửa |
+| 6 | **Duyệt chất lượng**: gọi subagent **video-qa** (Agent tool, subagent `video-edit:video-qa`) với tên dự án | — | Sửa các lỗi ❌ nó báo, dựng lại bản xem thử nếu có sửa. Ghi kết quả: `va sheet recap <ten> --buoc QA --qa "…"` |
 | 7 | Gửi bản xem thử + tóm tắt QA cho người dùng | — | ⏸ Góp ý → sửa → lặp |
-| 8 | Xuất bản cuối | **export** | ⛔ **LUÔN hỏi**, kể cả chế độ "cứ làm luôn". Hỏi luôn: chỉ MP4 hay thêm bộ file cho CapCut |
+| 8 | Xuất bản cuối | **export** | ⛔ **LUÔN hỏi**, kể cả chế độ "cứ làm luôn". Hỏi luôn: chỉ MP4 hay thêm bộ file cho CapCut. Người dùng duyệt → `va approve <ten> --nguoi "<tên>"` trước khi xuất |
 | 9 | Carousel (hỏi có muốn không) | **carousel** | ⏸ Duyệt chữ slide |
 | 10 | Bàn giao lên Drive `02 Final/<tháng>/<VD · tên>` (nếu đã nối Drive) | **drive** mục D | ⏸ Người dùng kéo file lên → agent đối chiếu `va drive link … --kiem` mới báo xong |
 
 Chế độ "cứ làm luôn": bỏ qua các ⏸, chỉ dừng ở ⛔. Vẫn chạy video-qa.
+Đã nối Sheet: các lệnh `va` tự xếp hàng ghi tab 01 / 03 — **`va sheet push` ở mỗi ⏸, sau QA, và trước khi kết thúc** (skill **sheet** mục B).
+Góp ý cần sửa → `va sheet recap <ten> --buoc Sửa --gop-y "…" --trang-thai "Cần sửa"`.
 
 ## Nguyên tắc
 - Không sửa/ghi đè file trong `input/`, brand kit (trừ khi người dùng bảo cập nhật brand), hay file gốc người dùng đưa.

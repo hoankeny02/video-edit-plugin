@@ -61,6 +61,33 @@ def info(msg):
     print(f"▶ {msg}", flush=True)
 
 
+def warn(msg):
+    print(f"⚠️ {msg}", flush=True)
+
+
+def now():
+    from datetime import datetime
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def read_json(path, default=None):
+    p = Path(path)
+    if not p.exists():
+        if default is not None:
+            return default
+        die(f"Không thấy file {p}")
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        die(f"File {p.name} hỏng JSON: {e}")
+
+
+def write_json(path, data):
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def load_config():
     with open(CONFIG_FILE, encoding="utf-8") as f:
         cfg = json.load(f)
@@ -86,6 +113,20 @@ def studio():
     if not s:
         die("Thư mục đang mở chưa phải studio. Tạo bằng: va studio-init (agent sẽ làm giúp).")
     return s
+
+
+STUDIO_FILE = "studio.json"  # cấu hình riêng của studio: Drive (02 Video), Sheet Hệ thống Dựng video
+
+
+def studio_config():
+    st = studio()
+    cfg = read_json(st / STUDIO_FILE, {})
+    cfg["_dir"] = str(st)
+    return cfg
+
+
+def save_studio_config(cfg):
+    write_json(Path(cfg["_dir"]) / STUDIO_FILE, {k: v for k, v in cfg.items() if not k.startswith("_")})
 
 
 def projects_dir():

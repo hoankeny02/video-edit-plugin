@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-from common import Project, die, info, link_or_copy, node_env, npx, remotion_dir
+from common import Project, die, fmt_time, info, link_or_copy, node_env, npx, remotion_dir
 
 LAYERS = {
     # tên: (đuôi file, tham số Remotion)
@@ -136,6 +136,19 @@ def main():
     info(f"Dựng {out.name} bằng Remotion…")
     sec = render(p, out, a.layer, a.preview)
     info(f"Xong trong {sec:.0f}s → {out.relative_to(p.dir)}")
+    if a.layer == "full":
+        import tracker
+        meta = p.meta
+        tl = p.read_json("work/timeline.json")
+        if a.preview:
+            meta["ban_xem_thu"] = meta.get("ban_xem_thu", 0) + 1
+            p.write_json("project.json", meta)
+            tracker.step(p, "Xem thử", f"Bản xem thử {fmt_time(tl['duration'])}: {len(tl.get('broll', []))} B-roll, "
+                         f"{len(tl.get('graphics', []))} đồ hoạ — chờ QA + duyệt", phien_ban=f"v{meta['ban_xem_thu']}",
+                         trang_thai="Chờ duyệt", dang_lam="QA")
+        else:
+            v = (meta.get("duyet") or {}).get("ban") or (f"v{meta['ban_xem_thu']}" if meta.get("ban_xem_thu") else "")
+            tracker.step(p, "Xuất", f"final.mp4 1080×1920 · {fmt_time(tl['duration'])}", phien_ban=v, dang_lam="Xuất")
 
 
 if __name__ == "__main__":

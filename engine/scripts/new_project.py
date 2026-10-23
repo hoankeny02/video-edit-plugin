@@ -43,6 +43,7 @@ def main():
     ap.add_argument("--goal", help="mục tiêu / CTA")
     ap.add_argument("--ten", help="tên hiển thị (có dấu) — dùng trong tên thư mục Drive")
     ap.add_argument("--ct", help="mã Content của Agent Content, ví dụ CT-0012")
+    ap.add_argument("--task", help="mã phiếu sản xuất (TASK-…) bên Agent Content")
     a = ap.parse_args()
     d = projects_dir() / a.name
     for sub in ("input/broll", "work", "output/carousel"):
@@ -53,7 +54,7 @@ def main():
         brand_dir(a.brand)  # báo lỗi nếu brand không tồn tại
         meta["brand"] = a.brand
     meta.setdefault("video_id", next_video_id())
-    for k in ("ten", "ct"):
+    for k in ("ten", "ct", "task"):
         if getattr(a, k):
             meta[k] = getattr(a, k)
     brief = meta.setdefault("brief", {})
@@ -82,6 +83,17 @@ def main():
                 shutil.copy2(f, d / "input" / "broll" / f.name)
                 n += 1
         info(f"Đã sao chép {n} B-roll.")
+    import tracker
+    from common import Project
+    p = Project(a.name)
+    has_raw = any(p.input.glob("raw.*"))
+    if tracker.connected():
+        f = tracker.viec_fields(p, p.read_script() if (a.script or not tracker.find_row("Viec", meta["video_id"])) else None)
+        row = tracker.find_row("Viec", meta["video_id"])
+        if not row or row.get("Trạng thái") in ("", "Mới", "Chờ footage"):
+            f["Trạng thái"] = "Mới" if has_raw else "Chờ footage"
+        tracker.upsert("Viec", meta["video_id"], f)
+        tracker.hint_push()
     info(f"Dự án sẵn sàng: projects/{a.name}/  · mã {meta['video_id']}" + (f" · {meta['ct']}" if meta.get("ct") else "")
          + f"  (brand: {meta.get('brand', 'CHƯA CHỌN')})")
 

@@ -44,6 +44,9 @@ def main():
          "-map", "[vout]", "-map", "[ac]", "-c:v", "libx264", *q,
          "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out)])
     info(f"Xong trong {time.time() - t0:.0f}s → {out.relative_to(p.dir)}")
+    import tracker
+    tracker.step(p, "Cắt thô", f"Bản cắt thô {'xem thử' if a.preview else '1080×1920'} {fmt_time(tl['duration'])} ({n} đoạn) — chờ duyệt",
+                 trang_thai="Chờ duyệt", dang_lam="Cắt thô")
 
 
 if __name__ == "__main__":

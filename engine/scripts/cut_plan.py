@@ -210,6 +210,10 @@ def main():
     missing = [s["sentence"] for s in sent_map if not s["found"]]
     if missing:
         info(f"⚠️ {len(missing)} câu kịch bản không tìm thấy trong video: {missing}")
+    import tracker
+    tracker.step(p, "Cắt thô", f"Đề xuất {len(cuts)} đoạn cắt: {fmt_time(dur)} → {fmt_time(kept)}"
+                 + (f"; {len(missing)} câu kịch bản không tìm thấy" if missing else ""),
+                 trang_thai="Đang dựng", dang_lam="Cắt thô")
 
 
 if __name__ == "__main__":

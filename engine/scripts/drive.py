@@ -27,7 +27,7 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-from common import Project, brand_dir, die, info, studio
+from common import Project, brand_dir, die, info, save_studio_config, studio, studio_config
 
 # Tên thư mục chuẩn trong `02 Video` (khoá trong --ids  →  đường dẫn tương đối)
 FOLDERS = {
@@ -61,17 +61,12 @@ def now():
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
-def cfg_file():
-    return studio() / "studio.json"
-
-
 def load_cfg():
-    f = cfg_file()
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    return studio_config()
 
 
 def save_cfg(c):
-    cfg_file().write_text(json.dumps(c, ensure_ascii=False, indent=2), encoding="utf-8")
+    save_studio_config(c)
 
 
 def drive_cfg(required=True):
@@ -305,6 +300,8 @@ def publish(args):
     else:
         steps_thu_cong("final", FOLDERS["final"], [thang, folder], folder,
                        [f.name for f in texts], [f.name for f in bins], out, sizes, p.name, "final")
+    import tracker
+    tracker.step(p, "Bàn giao", f"Gom {len(bins)} file → {rel} — chờ file lên Drive", trang_thai="Chờ upload", dang_lam="Xuất")
     if meta.get("ct"):
         info(f"Có mã {meta['ct']}: sau khi link xong, báo link thư mục Final cho Agent Content (phiếu 04 Production).")
     return 0
@@ -344,6 +341,16 @@ def link(args):
     rec["trang_thai"] = "Đã bàn giao" if kind == "final" else "Đã lưu"
     rec["luc_xong"] = now()
     save_meta(p, meta)
+    import tracker
+    n = len(rec["files"])
+    if kind == "final":
+        tracker.step(p, "Bàn giao", f"Đã đối chiếu {n} file trên Drive: {rec['thu_muc']}", trang_thai="Đã bàn giao",
+                     viec={"Link final": url})
+    else:
+        tracker.step(p, None, viec={"Link footage thô": url})
+        tracker.source("footage", rec["thu_muc"].split("/")[-1], {"Link Drive": url, "Dùng trong VD": p.meta.get("video_id"),
+                                                                   "Trạng thái": "Đã duyệt"})
+        tracker.hint_push()
     info(f"✅ {'Bàn giao' if kind == 'final' else 'Lưu video thô'} xong: {url}")
     return 0
 
@@ -381,13 +388,14 @@ def library(args):
 
 
 def read_listing(path):
+    """Kết quả search_files của connector (hoặc {tên: dung lượng}) → ({tên: dung lượng}, {tên: Drive file id})."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if isinstance(data, dict) and "files" in data:
         data = data["files"]
     if isinstance(data, list):
-        return {x["title"]: int(x.get("fileSize") or 0) for x in data
-                if x.get("mimeType") != "application/vnd.google-apps.folder"}
-    return {k: int(v or 0) for k, v in data.items()}
+        files = [x for x in data if x.get("mimeType") != "application/vnd.google-apps.folder"]
+        return {x["title"]: int(x.get("fileSize") or 0) for x in files}, {x["title"]: x.get("id") for x in files if x.get("id")}
+    return {k: int(v or 0) for k, v in data.items()}, {}
 
 
 def compare(args):
@@ -397,7 +405,16 @@ def compare(args):
     key, sub = LIBRARY[nhom]
     b = brand_name(args)
     local = local_files(brand_dir(b) / sub)
-    remote = read_listing(opt(args, "--file") or die("Thiếu --file"))
+    if opt(args, "--file"):
+        remote, ids = read_listing(opt(args, "--file"))
+    elif drive_cfg(required=False).get("sync_root"):  # Drive for Desktop: đọc thẳng thư mục đồng bộ
+        remote, ids = local_files(Path(drive_cfg()["sync_root"]) / FOLDERS[key]), {}
+    else:
+        die("Thiếu --file <kết quả search_files.json> (chưa có thư mục đồng bộ Drive for Desktop).")
+    import tracker
+    for n, i in ids.items():  # ghi nhận vào 02 Source
+        tracker.source(nhom, n, drive_id=i)
+    tracker.hint_push()
     only_drive = [n for n in remote if n not in local]
     only_local = [n for n in local if n not in remote]
     diff = [n for n in remote if n in local and remote[n] and remote[n] != local[n]]
@@ -408,7 +425,9 @@ def compare(args):
         print(f"  ⬆️  chỉ có trên máy:   {n} ({local[n] / 1e6:.1f}MB)")
     for n in diff:
         print(f"  ⚠️  khác dung lượng:  {n} (Drive {remote[n]} · máy {local[n]})")
-    if only_drive:
+    if only_drive and drive_cfg(required=False).get("sync_root") and not opt(args, "--file"):
+        info(f"Lấy về: va drive import {nhom} \"{Path(drive_cfg()['sync_root']) / FOLDERS[key]}\" --brand {b}  (chép thẳng từ thư mục đồng bộ)")
+    elif only_drive:
         info("Lấy về: nhờ người dùng tải các file ⬇️ từ Drive (chọn file → Tải xuống; nhiều file Drive gom thành .zip) → "
              f"va drive import {nhom} <file|thư mục|.zip> --brand {b}")
     if only_local:
@@ -451,6 +470,24 @@ def import_(args):
     else:
         take(src.name, src.read_bytes)
     info(f"Đã thêm {len(added)} file vào {dest}" + (f" · bỏ qua {len(skipped)} file đã có (không ghi đè)" if skipped else ""))
+    import tracker
+    if tracker.connected():
+        from common import probe
+        for n in added:
+            f = dest / n
+            meta = {}
+            if f.suffix.lower() in (".mp4", ".mov", ".m4v", ".mp3", ".wav", ".m4a", ".aac"):
+                try:
+                    pr = probe(f)
+                    meta["Thời lượng"] = f"{pr['duration']:.1f}s"
+                    if pr["width"]:
+                        meta["Độ phân giải"] = f"{pr['width']}×{pr['height']}"
+                except SystemExit:
+                    pass
+            elif f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+                meta["Thời lượng"] = "ảnh"
+            tracker.source(nhom, n, meta)
+        tracker.hint_push()
     if nhom == "broll" and added:
         info("B-roll mới cần mô tả: chạy va broll-scan <dự án> rồi xem ảnh + viết mô tả (lưu vào broll/_mo-ta.json của brand).")
     if nhom == "nhac" and added:

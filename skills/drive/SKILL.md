@@ -29,6 +29,10 @@ Media Assets/
 Mỗi dự án có **mã việc `VD-YYMMDD-NN`** (`va new` tự cấp, xem trong `va status <ten>`). Dự án cũ chưa có mã →
 `va new <ten> --ten "<tên có dấu>"` (không cần video) để cấp. `--ct CT-…` gắn mã Content của Agent Content.
 
+**Cách chuyển file (Linh chốt 2026-10-23): Google Drive for Desktop** — agent đọc footage và ghi thành phẩm thẳng trong thư mục
+đồng bộ (`--che-do dong-bo --sync-root "<thư mục 02 Video trên máy>"`). Máy chưa cài Drive for Desktop → chế độ `thu-cong` bên dưới
+(người dùng kéo file). Mac: thư mục thường nằm trong `~/Library/CloudStorage/GoogleDrive-<email>/My Drive/…/Media Assets/02 Video`.
+
 **Giới hạn đã đo:** connector chỉ chở an toàn file nhị phân ~20KB → **video, ảnh, zip luôn do người dùng kéo thả**
 (hoặc Drive for Desktop). Connector chỉ dùng để tìm, lấy ID/link, tạo thư mục, ghi `manifest.json`. Không đổi quyền chia sẻ.
 Chưa đối chiếu được file trên Drive (`va drive link … --kiem`) → **không** nói "đã bàn giao".
@@ -38,7 +42,8 @@ Chưa đối chiếu được file trên Drive (`va drive link … --kiem`) → 
    `01 Source thô`, `02 Final`; rồi từng cấp con theo cây trên. Thiếu thư mục nào → `create_file` (mimeType
    `application/vnd.google-apps.folder`) đúng tên. Chỉ tạo mới, không sửa/chuyển file có sẵn.
 2. Lấy thêm link `01 Ảnh/01 Source thô` (logo, người, bối cảnh dùng chung) nếu có.
-3. ```
+3. Có Drive for Desktop → kiểm thư mục `02 Video` thấy được trên máy (`ls`), rồi thêm `--che-do dong-bo --sync-root "<đường dẫn>"`.
+   ```
    va drive setup --url <link 02 Video> --anh-source-url <link 01 Ảnh/01 Source thô> \
      --ids '{"source":"…","footage":"…","broll":"…","am_thanh":"…","nhac":"…","sfx":"…","do_hoa":"…","tham_khao":"…","final":"…","mau":"…"}'
    ```
@@ -54,6 +59,9 @@ Chưa đối chiếu được file trên Drive (`va drive link … --kiem`) → 
 Người dùng đưa video bằng link Drive thay vì file → nhờ họ tải về máy (connector không tải được video) rồi đưa đường dẫn.
 
 ## C. Thư viện brand (khi làm brand-setup / broll, hoặc người dùng hỏi "Drive có gì mới")
+Chế độ `dong-bo`: `va drive compare <nhom>` (không cần --file) đọc thẳng thư mục đồng bộ; lấy về:
+`va drive import <nhom> "<sync_root>/01 Source thô/…"`. Footage trong `01 Footage theo việc/<VD · tên>/` dùng thẳng: `va new <ten> "<đường dẫn file>"`.
+Đã nối Sheet: compare ghi các file Drive vào tab 02 Source (kèm Drive File ID); import ghi thời lượng / độ phân giải.
 1. `va drive library` → xem máy đang có gì.
 2. Mỗi nhóm cần: `search_files parentId = '<id nhóm>'` (excludeContentSnippets) → ghi kết quả ra file JSON (vd. trong
    thư mục scratchpad) → `va drive compare <broll|nhac|sfx|tham-khao|do-hoa> --file <file>`.

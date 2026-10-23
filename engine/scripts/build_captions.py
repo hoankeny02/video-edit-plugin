@@ -174,6 +174,8 @@ def main():
     caps.update({"pages": pages, "fixes": fixes, "locked": False})
     p.write_json("work/timeline.json", tl)
     info(f"Phụ đề: {len(pages)} trang.")
+    import tracker
+    tracker.step(p, "Phụ đề", f"{len(pages)} trang phụ đề, {len(fixes)} chỗ sửa chữ", trang_thai="Đang dựng", dang_lam="Phụ đề")
     for pg in pages[:40]:
         print("   " + "  /  ".join(" ".join(w["w"] for w in ln) for ln in pg["lines"]))
 

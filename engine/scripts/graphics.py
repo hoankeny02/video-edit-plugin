@@ -142,7 +142,13 @@ def cmd_check(p):
                   f"{str(content).replace(chr(10), ' ')} | {raw.get(g['id'], {}).get('mo_ta', '')} |")
     (p.work / "graphics.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
-    if any("đè lên" not in e and "che" not in e for e in errors):
+    hard = [e for e in errors if "đè lên" not in e and "che" not in e]
+    if not hard:
+        import tracker
+        kinds = sorted({g["type"] for g in res})
+        tracker.step(p, "Motion", f"{len(res)} đồ hoạ ({', '.join(kinds)})" + (f"; {len(errors)} cảnh báo" if errors else ""),
+                     trang_thai="Đang dựng", dang_lam="Motion")
+    if hard:
         sys.exit(1)
 
 

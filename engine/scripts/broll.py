@@ -131,6 +131,9 @@ def apply(p):
     p.write_json("work/timeline.json", tl)
     write_md(p, sents, cat, items, missing)
     info(f"timeline.json: {len(out)} B-roll." + (f" ⚠️ {len(missing)} câu còn thiếu cảnh — xem broll-map.md" if missing else ""))
+    import tracker
+    tracker.step(p, "B-roll", f"{len(out)} B-roll" + (f", {len(missing)} câu còn thiếu cảnh" if missing else ""),
+                 trang_thai="Đang dựng", dang_lam="B-roll")
 
 
 def write_md(p, sents, cat, items, missing=()):
