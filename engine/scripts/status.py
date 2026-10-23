@@ -71,8 +71,20 @@ def status(name):
     row("6. Carousel", bool(slides), mtime(o / "carousel" / "slide-01.png") < max(mtime(w / "carousel.json"), mtime(brand)),
         f"{len(slides)} slide" if slides else "", f"va carousel {name}")
 
+    dr = p.meta.get("drive", {})
+    fin, foo = dr.get("final") or {}, dr.get("footage") or {}
+    final_mp4 = o / "final.mp4"
+    row("7. Bàn giao Drive", fin.get("trang_thai") == "Đã bàn giao",
+        bool(fin.get("final_mtime")) and abs(mtime(final_mp4) - fin["final_mtime"]) > 1,
+        (fin.get("url") if fin.get("trang_thai") == "Đã bàn giao" else fin.get("trang_thai", ""))
+        + (f" · video thô: {foo.get('trang_thai')}" if foo else ""),
+        f"va drive publish {name}  (sau khi có final.mp4)" if fin.get("trang_thai") != "Chờ upload"
+        else f"va drive link {name} final --url … --kiem …  (sau khi người dùng kéo file lên)")
+
     brief = p.meta.get("brief", {})
-    print(f"\n  Dự án: {name}   ·   brand: {p.brand_name}   ·   brief: " + (", ".join(f"{k}={v}" for k, v in brief.items()) or "chưa có") + "\n")
+    vid = p.meta.get("video_id")
+    print(f"\n  Dự án: {name}" + (f"   ·   {vid}" if vid else "") + (f" · {p.meta['ct']}" if p.meta.get("ct") else "")
+          + f"   ·   brand: {p.brand_name}   ·   brief: " + (", ".join(f"{k}={v}" for k, v in brief.items()) or "chưa có") + "\n")
     for icon, step, note, _ in rows:
         print(f"  {icon} {step:<28} {note}")
     nxt = next(((s, c) for icon, s, _, c in rows if icon in (TODO, OLD) and c), None)

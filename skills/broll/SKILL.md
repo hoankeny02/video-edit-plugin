@@ -11,7 +11,11 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 **Nguồn B-roll, theo thứ tự ưu tiên:**
 1. `projects/<ten>/input/broll/` — cảnh quay riêng cho video này (đưa vào bằng `va new <ten> --broll <thư-mục>`).
 2. `brand-kit/<brand>/broll/` — thư viện dùng chung của brand. Mô tả lưu lại ở `broll/_mo-ta.json` → chỉ mô tả 1 lần.
-3. Stock bên ngoài (Pexels, Pixabay…) — **KHÔNG tự tải**. Chỉ gợi ý từ khoá tìm kiếm trong mục "cảnh còn thiếu";
+   Bản gốc dùng chung cho cả đội nằm trên Drive `02 Video/01 Source thô/02 B-roll dùng chung` — studio đã nối Drive thì
+   trước khi ghép chạy `va drive compare broll` (skill **drive** mục C) để biết Drive có clip mới chưa tải về.
+3. Stock bên ngoài (Pexels, Pixabay…) — **KHÔNG tự tải**.
+   (Clip người dùng tự chụp/quay cho riêng video này → `input/broll/`; cảnh dùng lại lâu dài → đề nghị họ đưa lên Drive
+   `02 B-roll dùng chung` rồi `va drive import broll …`.) Chỉ gợi ý từ khoá tìm kiếm trong mục "cảnh còn thiếu";
    người dùng tự tải về (kiểm tra giấy phép) rồi bỏ vào 1 trong 2 thư mục trên.
 
 ## Các bước

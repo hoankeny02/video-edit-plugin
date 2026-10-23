@@ -37,6 +37,7 @@ COMMANDS = {
     "render": ("render.py", [], "dựng video [--preview] [--layer video|broll|overlay|music]"),
     "studio": ("render.py", ["--studio"], "mở Remotion Studio"),
     "export": ("export.py", [], "xuất bộ file có lớp cho CapCut/Premiere/DaVinci"),
+    "drive": ("drive.py", [], "Google Drive (02 Video): setup | status | footage | publish | link | library | compare | import"),
     "carousel-text": ("carousel.py", ["text"], "in lời thoại để viết carousel"),
     "carousel": ("carousel.py", ["build"], "dựng carousel PNG"),
     "analyze-ref": ("analyze_reference.py", [], "phân tích video mẫu: va analyze-ref <video> --brand <b>"),

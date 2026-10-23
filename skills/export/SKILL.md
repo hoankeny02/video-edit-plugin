@@ -29,3 +29,6 @@ Chạy nền (video 3 phút: MP4 ~4–8 phút; bộ có lớp lâu hơn ~2–3 l
   video cắt → B-roll → chữ & đồ hoạ; nhạc ở track âm thanh. Muốn tự làm phụ đề trong CapCut → nhập `phu-de.srt`
   và tắt lớp chữ.
 - Nói rõ: file project CapCut (.draft) **chưa hỗ trợ** — CapCut không công bố định dạng, đổi theo phiên bản.
+- Studio đã nối Drive (`va drive status`) → bàn giao luôn theo skill **drive** mục D (`va drive publish <ten>`): MP4, .srt,
+  bộ CapCut (.zip), carousel và file nguồn vào `02 Final/<tháng>/<VD · tên>`. Muốn có bộ CapCut trên Drive thì `va export`
+  trước `va drive publish`.

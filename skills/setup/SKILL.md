@@ -20,6 +20,8 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 4. **Studio**: hỏi người dùng muốn đặt ở đâu (gợi ý Mac `~/Video Studio`, Windows `C:\Users\<tên>\Video Studio`) →
    `va studio-init "<đường-dẫn>"`. Nhắc: từ nay mở Claude Code (tab Code) **tại thư mục studio** này.
 5. Chưa có brand → chuyển sang skill **brand-setup**.
+6. (Tuỳ chọn) Nối Google Drive `Media Assets/02 Video` để lưu video thô, lấy thư viện chung và bàn giao bản cuối →
+   skill **drive** mục A.
 
 ## Lưu ý theo máy
 - **Mac chip Apple (M1–M4)**: chuyển giọng nói bằng mlx (chip đồ hoạ) — nhanh (~1 phút cho video 3 phút).

@@ -7,7 +7,7 @@ video-edit-plugin/                ← repo GitHub — phát cho mọi người
 ├── .claude-plugin/
 │   ├── plugin.json               tên "video-edit", version
 │   └── marketplace.json          marketplace "rbl-tools" (chứa chính plugin này, source "./")
-├── skills/                       edit-video · setup · brand-setup · cut-stumbles · captions · broll · motion · export · carousel
+├── skills/                       edit-video · setup · brand-setup · cut-stumbles · captions · broll · motion · export · carousel · drive
 ├── agents/video-qa.md            subagent duyệt bản xem thử (chỉ đọc, chạy model sonnet)
 ├── bin/va, bin/va.cmd            lệnh `va` (Mac/Linux/Git Bash · Windows CMD)
 ├── engine/                       code: scripts/ (Python), remotion/ (React), carousel/, setup.sh, setup.ps1, config.json
@@ -51,6 +51,8 @@ public nếu muốn ai cũng cài được (khi đó không cần mời).
 | Windows 10/11 | ⚠️ **chưa thử trên máy thật** — setup.ps1 + đường dẫn đã viết cho Windows; cần 1 máy học viên thử trước khi phát rộng |
 | Cowork | ⚠️ chưa thử — tài liệu chưa nói rõ Cowork có chạy được Python/FFmpeg/Node trên máy không |
 | CapCut nhập lớp trong suốt (.mov ProRes 4444) | ⚠️ chưa thử trong CapCut thật |
+| Drive `02 Video` (1.1.0) — setup, footage, publish, link --kiem, compare, import | ✅ lệnh chạy trên studio RBL với ID thật; bước kéo file + `link` trên Drive thật chưa chạy trọn |
+| Drive chế độ `dong-bo` (Drive for Desktop) | ⚠️ chưa thử — máy RBL chưa cài Drive for Desktop |
 
 ## License
 Remotion: miễn phí cho cá nhân và công ty ≤ 3 người. RBL ≥ 4 người dùng cho công việc → mua Company License.
