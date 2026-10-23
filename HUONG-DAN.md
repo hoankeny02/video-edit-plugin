@@ -91,7 +91,7 @@ Làm dở? Gõ lại lệnh với tên video → agent làm tiếp đúng chỗ.
 | `final.mp4` | đăng ngay — 1080×1920, 30fps |
 | `final-preview.mp4` | bản xem thử nhẹ |
 | `cut-preview.mp4` | bản cắt thô (chưa phụ đề/hiệu ứng) |
-| `export/` | bộ file cho CapCut/Premiere/DaVinci: `1-video-cat.mp4`, `2-broll.mov`, `3-chu-va-do-hoa.mov` (nền trong suốt), `4-nhac-nen.m4a`, `phu-de.srt`, `HUONG-DAN-GHEP.txt` |
+| `export/` | bộ file cho CapCut/Premiere/DaVinci: `1-video-cat.mp4`, `2-broll.mov`, `3-chu-va-do-hoa.mov` (nền trong suốt), `4-nhac-nen.m4a`, `5-hieu-ung-am-thanh.m4a` (nếu có tiếng hiệu ứng), `phu-de.srt`, `HUONG-DAN-GHEP.txt` |
 | `carousel/` | ảnh slide + `tong-quan.png` |
 
 **Mở trong CapCut:** kéo mọi file vào timeline, **tất cả đặt tại 00:00**, xếp từ dưới lên: video cắt → B-roll → chữ & đồ hoạ;

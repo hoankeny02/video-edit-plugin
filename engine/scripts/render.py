@@ -2,7 +2,7 @@
 
   va render <ten> --preview          → output/final-preview.mp4 (540×960, nhanh để xem thử)
   va render <ten>                    → output/final.mp4         (1080×1920, 30fps — HỎI DUYỆT TRƯỚC)
-  va render <ten> --layer overlay    → 1 lớp riêng (dùng cho bước export): video | broll | overlay | music
+  va render <ten> --layer overlay    → 1 lớp riêng (dùng cho bước export): video | broll | overlay | music | sfx
   va studio <ten>                    → mở Remotion Studio trên trình duyệt để xem/tua từng khung
 """
 import argparse
@@ -23,6 +23,7 @@ LAYERS = {
     "overlay": (".mov", ["--codec", "prores", "--prores-profile", "4444", "--pixel-format", "yuva444p10le",
                          "--image-format", "png", "--muted"]),
     "music": (".m4a", ["--codec", "aac"]),
+    "sfx": (".m4a", ["--codec", "aac"]),
 }
 
 
@@ -77,16 +78,20 @@ def prepare(p):
         subprocess.run([sys.executable, str(Path(__file__).parent / "build_captions.py"), p.name], check=True)
         tl = p.read_json("work/timeline.json")
     tl["broll"] = resolve_broll(tl)
-    from graphics import resolve_graphics
+    from graphics import resolve_graphics, resolve_sfx
     tl["graphics"] = resolve_graphics(tl)
     brand = p.brand
     rbrand, brand_files = brand_for_render(brand)
+    tl["sfx_events"], missing = resolve_sfx(tl["graphics"], tl, brand)
+    for g, rel in missing:
+        info(f"⚠️ Đồ hoạ #{g['id']} {g['type']}: thiếu file tiếng {rel} → bỏ tiếng này (va gfx-check để xem).")
 
     pub = p.work / ".public"
     if pub.exists():
         shutil.rmtree(pub)
     bdir = Path(brand["_dir"])
-    need = [tl["source"]["file"]] + [b["file"] for b in tl["broll"]] + [f"brand/{f}" for f in brand_files]
+    need = [tl["source"]["file"]] + [b["file"] for b in tl["broll"]] + [f"brand/{f}" for f in brand_files] + \
+        [e["file"] for e in tl["sfx_events"]]
     for rel in dict.fromkeys(need):
         top, rest = rel.split("/", 1)
         src = (p.input if top == "input" else bdir) / rest

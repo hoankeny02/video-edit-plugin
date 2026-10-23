@@ -1,6 +1,6 @@
 ---
 name: captions
-description: Thêm phụ đề động theo từng từ (tô sáng từ đang nói) và dựng video theo bộ nhận diện thương hiệu trong brand-kit/<brand>/brand.json (màu, font, logo, nhạc nền, zoom), hoặc phân tích video mẫu để đề xuất phong cách. Dùng khi người dùng nói "thêm phụ đề", "làm theo brand", "đổi màu/font/vị trí chữ", "thêm logo/nhạc", "làm giống video này", hoặc là bước 2 của /video-edit:edit-video.
+description: Thêm phụ đề động theo từng từ (tô sáng từ đang nói) và dựng video theo bộ nhận diện thương hiệu trong brand-kit/<brand>/brand.json (màu, font, logo, nhạc nền, tiếng hiệu ứng, zoom), hoặc phân tích video mẫu để đề xuất phong cách. Dùng khi người dùng nói "thêm phụ đề", "làm theo brand", "đổi màu/font/vị trí chữ", "thêm logo/nhạc", "làm giống video này", hoặc là bước 2 của /video-edit:edit-video.
 allowed-tools: Bash(va:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/va:*), Read, Write, Edit
 ---
 
@@ -46,6 +46,9 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
    | "nhạc nhỏ lại" | `music.volume` |
    | "bỏ logo / nhạc" | đặt `logo` / `music` = `null` |
    | "video này không cần nhạc" (chỉ 1 video) | `timeline.json > music: null` |
+   | "thêm / bỏ tiếng whoosh, pop…" | `sfx.map` (loại đồ hoạ → file trong `music/sfx/`) hoặc `sfx.enabled`; riêng 1 đồ hoạ → skill **motion** mục "Tiếng hiệu ứng" |
+   | "tiếng hiệu ứng nhỏ lại" | `sfx.volume` (0–1); nhạc giảm khi có tiếng → `sfx.duck` |
+   | "video này không cần tiếng hiệu ứng" (chỉ 1 video) | `timeline.json > sfx: null` |
    | "đổi font" | chép .ttf vào `brand-kit/<brand>/fonts/`, đặt `font.file: "fonts/<tên>.ttf"` + `font.family`. **Font phải có dấu tiếng Việt** — kiểm tra bằng bản xem thử. |
 
 5. Bản cuối: skill **export** (luôn hỏi duyệt trước).

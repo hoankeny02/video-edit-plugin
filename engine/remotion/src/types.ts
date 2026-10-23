@@ -18,7 +18,12 @@ export type Timeline = {
 	broll?: BRollItem[];
 	graphics?: Graphic[];
 	music?: Brand['music'];
+	sfx?: Brand['sfx'];
+	sfx_events?: SfxEvent[];
 };
+
+// Tiếng hiệu ứng đã tính sẵn (scripts/graphics.py > resolve_sfx): file trong public dir, giây bắt đầu, độ dài.
+export type SfxEvent = {id: number; type: string; file: string; start: number; dur: number; volume: number; duck: number};
 
 export type BRollItem = {
 	id: number;
@@ -38,6 +43,8 @@ export type Graphic = {
 	end: number;
 	props: Record<string, unknown>;
 	hideCaptions?: boolean;
+	sfx?: string | null;
+	sfx_volume?: number;
 };
 
 export type ColorGrade = {brightness?: number; contrast?: number; saturate?: number; warmth?: number};
@@ -70,8 +77,9 @@ export type Brand = {
 		opacity: number;
 	};
 	music: null | {file: string; volume: number; duck: number; fadeOut: number};
+	sfx?: null | {enabled?: boolean; volume?: number; duck?: number; map?: Record<string, string | null>};
 	zoom: {intensity: number; mode: 'alternate' | 'slow' | 'off'};
 	color_grade?: ColorGrade;
 };
 
-export type MainProps = {timeline: Timeline; brand: Brand; layer?: 'full' | 'video' | 'broll' | 'overlay' | 'music'};
+export type MainProps = {timeline: Timeline; brand: Brand; layer?: 'full' | 'video' | 'broll' | 'overlay' | 'music' | 'sfx'};

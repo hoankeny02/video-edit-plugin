@@ -1,6 +1,7 @@
 """Xuất bộ file CÓ LỚP để chỉnh tiếp trong CapCut / Premiere / DaVinci → output/export/
 
-  va export <ten>              video cắt + lớp B-roll (trong suốt) + lớp chữ & đồ hoạ (trong suốt) + nhạc + phụ đề .srt
+  va export <ten>              video cắt + lớp B-roll (trong suốt) + lớp chữ & đồ hoạ (trong suốt) + nhạc + tiếng hiệu ứng
+                               + phụ đề .srt
   va export <ten> --srt-only   chỉ xuất phụ đề .srt
 
 Mọi file dài bằng nhau và bắt đầu từ 0 → kéo tất cả vào timeline, xếp chồng đúng thứ tự, đặt cùng điểm đầu.
@@ -49,7 +50,9 @@ Tất cả file dài bằng nhau ({dur:.1f} giây). Kéo vào timeline, MỌI FI
   Track dưới cùng : 1-video-cat.mp4        video đã cắt lời vấp (có tiếng gốc, đã chỉnh màu + zoom)
   Track 2         : 2-broll.mov            B-roll (nền trong suốt){broll_note}
   Track 3         : 3-chu-va-do-hoa.mov    phụ đề động + đồ hoạ + logo (nền trong suốt)
-  Track âm thanh  : 4-nhac-nen.m4a         nhạc nền đã tự giảm khi đang nói{music_note}
+  Track âm thanh  : 4-nhac-nen.m4a         nhạc nền đã tự giảm khi đang nói (và khi có tiếng hiệu ứng){music_note}
+  Track âm thanh 2: 5-hieu-ung-am-thanh.m4a  tiếng whoosh/pop/tick… đúng lúc đồ hoạ xuất hiện{sfx_note}
+                                            → to/nhỏ cả lớp bằng thanh âm lượng; xoá track này = bỏ hết tiếng hiệu ứng
   (tuỳ chọn)      : phu-de.srt             phụ đề dạng chữ — muốn TỰ làm phụ đề trong CapCut thì
                                             nhập file này và TẮT track 3 (hoặc xuất lại không phụ đề)
 
@@ -76,11 +79,15 @@ def main():
     tl = p.read_json("work/timeline.json")
     brand = p.brand
     music = tl.get("music", brand.get("music")) if "music" in tl else brand.get("music")
+    from graphics import resolve_graphics, resolve_sfx
+    sfx, _ = resolve_sfx(resolve_graphics(tl), tl, brand)
     jobs = [("video", "1-video-cat.mp4"), ("overlay", "3-chu-va-do-hoa.mov")]
     if tl.get("broll"):
         jobs.insert(1, ("broll", "2-broll.mov"))
     if music:
         jobs.append(("music", "4-nhac-nen.m4a"))
+    if sfx:
+        jobs.append(("sfx", "5-hieu-ung-am-thanh.m4a"))
     t0 = time.time()
     for layer, name in jobs:
         info(f"Xuất lớp {layer} → {name}…")
@@ -91,6 +98,7 @@ def main():
         dur=tl["duration"],
         broll_note="" if tl.get("broll") else "   ← video này KHÔNG có B-roll, bỏ qua",
         music_note="" if music else "   ← video này KHÔNG có nhạc nền, bỏ qua",
+        sfx_note=f" ({len(sfx)} tiếng)" if sfx else "   ← video này KHÔNG có tiếng hiệu ứng, bỏ qua",
     ), encoding="utf-8")
     info(f"Xong trong {time.time() - t0:.0f}s → output/export/ (đọc HUONG-DAN-GHEP.txt)")
     import tracker

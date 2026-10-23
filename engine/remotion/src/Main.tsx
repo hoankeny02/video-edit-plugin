@@ -3,13 +3,14 @@ import {BRollTrack} from './components/BRoll';
 import {Captions} from './components/Captions';
 import {Logo} from './components/Logo';
 import {Music} from './components/Music';
+import {SfxTrack} from './components/Sfx';
 import {VideoTrack} from './components/VideoTrack';
 import {useBrandFont} from './fonts';
 import {GraphicsLayer} from './graphics';
 import type {MainProps} from './types';
 
-// Thứ tự lớp (dưới → trên): video đã cắt → B-roll → đồ hoạ → phụ đề → logo; nhạc nền riêng.
-// layer = "full" (tất cả) | "video" | "broll" | "overlay" (đồ hoạ+phụ đề+logo) | "music" — dùng cho bước export.
+// Thứ tự lớp (dưới → trên): video đã cắt → B-roll → đồ hoạ → phụ đề → logo; nhạc nền + tiếng hiệu ứng riêng.
+// layer = "full" (tất cả) | "video" | "broll" | "overlay" (đồ hoạ+phụ đề+logo) | "music" | "sfx" — dùng cho bước export.
 export const Main: React.FC<MainProps> = ({timeline, brand, layer = 'full'}) => {
 	useBrandFont(brand.font?.family, brand.font?.file ?? null);
 	const music = timeline.music === undefined ? brand.music : timeline.music;
@@ -22,6 +23,7 @@ export const Main: React.FC<MainProps> = ({timeline, brand, layer = 'full'}) => 
 			{show('overlay') && brand.captions?.enabled && <Captions timeline={timeline} brand={brand} />}
 			{show('overlay') && brand.logo && <Logo logo={brand.logo} />}
 			{show('music') && music && <Music music={music} timeline={timeline} />}
+			{show('sfx') && <SfxTrack timeline={timeline} />}
 		</AbsoluteFill>
 	);
 };

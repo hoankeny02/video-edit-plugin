@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kiểm thử phần Sheet "Hệ thống Dựng video" + Drive của video-edit (không dựng video thật — nhanh, không cần Remotion).
+# Kiểm thử phần Sheet "Hệ thống Dựng video" + Drive + tiếng hiệu ứng của video-edit (không dựng video thật — nhanh, không cần Remotion).
 # Chạy: bash tests/run.sh
 set -u
 PLUGIN="$(cd "$(dirname "$0")/.." && pwd)"
@@ -121,6 +121,73 @@ vals={};[vals.update(x['values']) for x in v]
 assert vals.get('Link final')=='https://drive.google.com/drive/folders/1JOB' and vals.get('Trạng thái')=='Đã bàn giao', vals" \
   && ok "link → Link final + Đã bàn giao" || bad "link ghi tab 01 sai"
 expect_out "7. Bàn giao Drive" "va status có bước 7" "$VA" status thu-sheet
+
+echo "■ Tiếng hiệu ứng (SFX) — resolve + props, không dựng"
+FF=$("$PY" -c "import sys;sys.path.insert(0,'$PLUGIN/engine/scripts');from common import tool;print(tool('ffmpeg'))")
+mkdir -p brand-kit/demo/music/sfx
+"$FF" -v error -y -f lavfi -i "anoisesrc=d=0.4:a=0.5" -af "afade=t=out:d=0.4" brand-kit/demo/music/sfx/whoosh.mp3
+"$FF" -v error -y -f lavfi -i "sine=f=880:d=0.15" brand-kit/demo/music/sfx/pop.mp3
+"$FF" -v error -y -f lavfi -i "color=black:s=108x192:d=6" -f lavfi -i "sine=f=200:d=6" -shortest projects/thu-sheet/input/raw.mp4
+"$PY" - "$PLUGIN" <<'PYEOF'
+import json, sys
+tlp = "projects/thu-sheet/work/timeline.json"; tl = json.load(open(tlp))
+tl["source"] = {"file": "input/raw.mp4", "duration": 6, "width": 108, "height": 192}
+tl["width"], tl["height"] = 1080, 1920
+tl["graphics"] = [
+    {"id": 1, "type": "Flash", "word_from": 0},
+    {"id": 2, "type": "TitlePop", "word_from": 1, "props": {"text": "Hook"}},
+    {"id": 3, "type": "KeywordBadge", "word_from": 6, "props": {"text": "500"}, "sfx": None},
+    {"id": 4, "type": "CounterNumber", "word_from": 8, "props": {"to": 500}, "sfx": "pop.mp3", "sfx_volume": 0.2},
+    {"id": 5, "type": "CTA", "at": "end", "props": {"headline": "Theo dõi"}},
+]
+json.dump(tl, open(tlp, "w"), ensure_ascii=False)
+PYEOF
+sfx() { "$PY" - "$PLUGIN" "$1" <<'PYEOF'
+import json, sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import Project
+from graphics import resolve_graphics, resolve_sfx
+p = Project("thu-sheet"); tl = p.read_json("work/timeline.json")
+ev, miss = resolve_sfx(resolve_graphics(tl), tl, p.brand)
+exec(sys.argv[2])
+PYEOF
+}
+sfx "assert [e['id'] for e in ev]==[4] and ev[0]['volume']==0.2, ev" \
+  && ok "brand tắt SFX → chỉ đồ hoạ ghi sfx riêng mới kêu (sfx_volume riêng)" || bad "brand tắt mà vẫn kêu / thiếu tiếng riêng"
+"$PY" -c "
+import json;f='brand-kit/demo/brand.json';b=json.load(open(f));b['sfx']['enabled']=True;b['sfx']['volume']=0.7;json.dump(b,open(f,'w'),ensure_ascii=False)"
+sfx "
+d={e['id']:e for e in ev}
+assert sorted(d)==[1,2,4], sorted(d)
+assert d[1]['file']=='brand/music/sfx/whoosh.mp3' and d[2]['file']=='brand/music/sfx/pop.mp3' and d[1]['volume']==0.7, d
+assert d[1]['start']==0 and 0.3<d[1]['dur']<0.5 and d[1]['duck']==0.6, d[1]
+assert [g['id'] for g,_ in miss]==[5] and miss[0][1]=='music/sfx/ding.mp3', miss" \
+  && ok "brand bật → Flash=whoosh, TitlePop=pop, sfx:null tắt riêng, thiếu ding.mp3 bị bỏ" || bad "resolve SFX theo brand sai"
+expect_out "thiếu file tiếng music/sfx/ding.mp3" "gfx-check cảnh báo thiếu file SFX" "$VA" gfx-check thu-sheet
+expect_code 0 "thiếu file SFX không chặn gfx-check" "$VA" gfx-check thu-sheet
+grep -q "| whoosh.mp3 |" projects/thu-sheet/work/graphics.md && ok "graphics.md có cột Tiếng" || bad "graphics.md thiếu cột Tiếng"
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "render.prepare → props có sfx_events + file SFX trong public dir" || bad "prepare thiếu SFX"
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+import render
+from common import Project
+pub, props = render.prepare(Project("thu-sheet"))
+tl = json.load(open(props))["timeline"]
+assert [e["id"] for e in tl["sfx_events"]] == [1, 2, 4], tl["sfx_events"]
+assert (Path(pub) / "brand/music/sfx/whoosh.mp3").exists() and (Path(pub) / "brand/music/sfx/pop.mp3").exists()
+assert "sfx" in render.LAYERS and render.LAYERS["sfx"][0] == ".m4a"
+PYEOF
+"$PY" -c "
+import json;f='projects/thu-sheet/work/timeline.json';t=json.load(open(f));t['sfx']=None;json.dump(t,open(f,'w'),ensure_ascii=False)"
+sfx "assert [e['id'] for e in ev]==[4], ev" && ok "timeline sfx: null → tắt SFX tự động cho riêng video này" || bad "timeline sfx: null không tắt"
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "HUONG-DAN-GHEP có lớp 5-hieu-ung-am-thanh.m4a" || bad "HUONG-DAN-GHEP thiếu lớp SFX"
+import sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+import export
+g = export.GUIDE.format(dur=6, broll_note="", music_note="", sfx_note=" (3 tiếng)")
+assert "5-hieu-ung-am-thanh.m4a" in g and "(3 tiếng)" in g
+PYEOF
 
 cd "$PLUGIN" && rm -rf "$T"
 echo

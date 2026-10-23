@@ -34,7 +34,7 @@ COMMANDS = {
     "gfx-check": ("graphics.py", ["check"], "kiểm tra đồ hoạ"),
     "gfx-still": ("graphics.py", ["still"], "chụp 1 khung hình: va gfx-still <ten> <giây>"),
     "gfx-gallery": ("graphics.py", ["gallery"], "ảnh mẫu mọi đồ hoạ: va gfx-gallery --brand <b>"),
-    "render": ("render.py", [], "dựng video [--preview] [--layer video|broll|overlay|music]"),
+    "render": ("render.py", [], "dựng video [--preview] [--layer video|broll|overlay|music|sfx]"),
     "studio": ("render.py", ["--studio"], "mở Remotion Studio"),
     "approve": ("approve.py", [], "ghi nhận người dùng duyệt bản xem thử: va approve <ten> --nguoi <tên>"),
     "export": ("export.py", [], "xuất bộ file có lớp cho CapCut/Premiere/DaVinci"),

@@ -1,8 +1,9 @@
 import {useMemo} from 'react';
 import {Audio, interpolate, staticFile, useVideoConfig} from 'remotion';
 import type {Brand, Timeline} from '../types';
+import {sfxDuck} from './Sfx';
 
-// Nhạc nền lặp lại, tự giảm âm lượng khi đang nói (ducking), mờ dần ở cuối video
+// Nhạc nền lặp lại, tự giảm âm lượng khi đang nói (ducking) và khi có tiếng hiệu ứng, mờ dần ở cuối video
 export const Music: React.FC<{music: NonNullable<Brand['music']>; timeline: Timeline}> = ({music, timeline}) => {
 	const {fps, durationInFrames} = useVideoConfig();
 
@@ -38,7 +39,7 @@ export const Music: React.FC<{music: NonNullable<Brand['music']>; timeline: Time
 					extrapolateLeft: 'clamp',
 					extrapolateRight: 'clamp',
 				});
-				return music.volume * duck * fade;
+				return music.volume * duck * fade * sfxDuck(timeline.sfx_events, f, fps);
 			}}
 		/>
 	);
