@@ -1,6 +1,6 @@
 ---
 name: motion
-description: Thêm motion graphic (chữ tiêu đề, số liệu nhảy, list, mũi tên, zoom nhấn, lower-third, CTA cuối video, trích dẫn, so sánh, nhãn, chớp chuyển cảnh, thanh tiến trình) vào video bằng mô tả tiếng Việt. Dùng khi người dùng nói "thêm chữ to…", "cho số … nhảy lên", "zoom vào chỗ…", "thêm CTA cuối", "hiện tên tôi", "mũi tên chỉ…", "liệt kê…", hoặc là bước 4 của /video-edit:edit-video.
+description: Thêm motion graphic (chữ tiêu đề, số liệu nhảy, list, mũi tên, zoom nhấn, lower-third, CTA cuối video, trích dẫn, so sánh, nhãn, chớp chuyển cảnh, thanh tiến trình) kèm tiếng hiệu ứng (whoosh/pop/tick/ding) vào video bằng mô tả tiếng Việt. Dùng khi người dùng nói "thêm chữ to…", "cho số … nhảy lên", "zoom vào chỗ…", "thêm CTA cuối", "hiện tên tôi", "mũi tên chỉ…", "liệt kê…", "thêm/bỏ tiếng whoosh", "tiếng hiệu ứng nhỏ lại", hoặc là bước 4 của /video-edit:edit-video.
 allowed-tools: Bash(va:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/va:*), Read, Write, Edit
 ---
 
@@ -52,6 +52,27 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 5. **Sửa theo lời người dùng** ("chữ hook to hơn" → `props.size`; "đổi màu nhãn" → `props.color`;
    "CTA lâu hơn" → `duration`; "bỏ mũi tên" → xoá mục) rồi lặp lại bước 3–4.
    Bản cuối: skill **export** (luôn hỏi duyệt trước).
+
+## Tiếng hiệu ứng (SFX)
+Đồ hoạ tự kêu đúng lúc xuất hiện theo `brand-kit/<brand>/brand.json > sfx` (`enabled`, `volume`, `duck`, `map`: loại đồ hoạ →
+file trong `music/sfx/`, vd `Flash` → whoosh, `TitlePop`/`KeywordBadge` → pop, `CounterNumber` → tick, `CTA` → ding). Nhạc nền
+tự giảm (`duck`) trong lúc tiếng kêu. Cột "Tiếng" trong `work/graphics.md` cho biết mục nào kêu tiếng gì.
+Plugin KHÔNG kèm file âm thanh: lấy từ Drive `02 Video/01 Source thô/03 Âm thanh/Hiệu ứng âm thanh` bằng skill **drive**
+(`va drive import sfx …`). `va gfx-check` cảnh báo "thiếu file tiếng" → tiếng đó bị bỏ, video vẫn dựng được.
+
+| Người dùng nói | Sửa |
+|---|---|
+| "thêm tiếng whoosh chỗ chớp/chỗ này" (1 đồ hoạ) | mục đó trong `graphics[]`: `"sfx": "whoosh.mp3"` (kêu cả khi brand tắt SFX) |
+| "bỏ tiếng ở chỗ này" | mục đó: `"sfx": null` |
+| "tiếng chỗ này nhỏ lại / to lên" | mục đó: `"sfx_volume": 0.3` (0–1, thay cho âm lượng brand) |
+| "tiếng hiệu ứng nhỏ lại" (mọi video) | `brand.json > sfx.volume` (vd 0.5 → 0.3) |
+| "nhạc đừng nhỏ đi khi có tiếng" | `brand.json > sfx.duck` (1 = không giảm) |
+| "thêm whoosh cho mọi chỗ chớp" / "bỏ tiếng pop" (mọi video) | `brand.json > sfx.map` thêm/xoá loại đồ hoạ |
+| "bỏ hết tiếng hiệu ứng" (mọi video) | `brand.json > sfx.enabled: false` |
+| "video này không cần tiếng hiệu ứng" (chỉ 1 video) | `timeline.json > "sfx": null` (đồ hoạ ghi `sfx` riêng vẫn kêu → xoá luôn nếu cần) |
+
+Sửa xong: `va gfx-check <ten>` rồi `va render <ten> --preview`. Đổi `brand.json` là đổi cho MỌI video của brand — hỏi lại nếu
+người dùng chỉ muốn đổi cho video này.
 
 ## Khi thư viện không có kiểu người dùng cần
 Component mới cho riêng 1 người dùng KHÔNG viết vào plugin (bị xoá khi cập nhật). Báo người dùng/đội RBL để bổ sung

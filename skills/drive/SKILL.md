@@ -68,6 +68,8 @@ Chế độ `dong-bo`: `va drive compare <nhom>` (không cần --file) đọc th
 3. ⬇️ chỉ có trên Drive → nhờ người dùng chọn các file đó → Tải xuống (nhiều file Drive gom .zip) →
    `va drive import <nhom> <file|thư mục|.zip>` (không ghi đè). B-roll mới → `va broll-scan` + mô tả (skill **broll**).
    Nhạc mới → hỏi có đặt làm nhạc mặc định không; **chỉ nhạc có giấy phép**.
+   Tiếng hiệu ứng mới (`sfx` → `music/sfx/`) → bật `brand.json > sfx.enabled` và sửa `sfx.map` cho khớp tên file
+   (loại đồ hoạ → file), rồi `va gfx-check` trên 1 dự án để kiểm tra không còn "thiếu file tiếng".
 4. ⬆️ chỉ có trên máy → nhờ người dùng kéo lên đúng thư mục (gửi link) để đồng bộ cho người khác trong đội.
 Logo/ảnh người cần cho video (LowerThird, CTA, thumbnail) → tìm trong `01 Ảnh/01 Source thô` (anh_source_id), file nhỏ
 (≤ 20KB) lấy bằng `download_file_content`, lớn hơn → nhờ người dùng tải về.

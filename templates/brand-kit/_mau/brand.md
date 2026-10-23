@@ -33,5 +33,6 @@
 - `logo/` — logo PNG nền trong suốt (bản sáng + bản tối nếu có)
 - `fonts/` — font riêng (.ttf/.otf, có dấu tiếng Việt)
 - `music/` — nhạc nền ĐÃ CÓ BẢN QUYỀN sử dụng
+- `music/sfx/` — tiếng hiệu ứng (whoosh, pop, tick, ding…) có quyền sử dụng; bật bằng `brand.json > sfx`
 - `broll/` — thư viện cảnh quay dùng chung mọi video (sản phẩm, văn phòng, khách hàng…)
 - `style-refs/` — video mẫu để học phong cách

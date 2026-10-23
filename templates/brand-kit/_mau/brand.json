@@ -31,6 +31,18 @@
   },
   "logo": null,
   "music": null,
+  "sfx": {
+    "enabled": false,
+    "volume": 0.5,
+    "duck": 0.6,
+    "map": {
+      "Flash": "whoosh.mp3",
+      "TitlePop": "pop.mp3",
+      "KeywordBadge": "pop.mp3",
+      "CounterNumber": "tick.mp3",
+      "CTA": "ding.mp3"
+    }
+  },
   "zoom": {
     "intensity": 0.08,
     "mode": "alternate"
@@ -50,6 +62,7 @@
     "captions.y": "0 = mép trên, 1 = mép dưới. 0.70 tránh nút TikTok/Reels.",
     "logo": "null = không logo. Bật: {\"file\": \"logo/logo.png\", \"position\": \"top-right\", \"width\": 180, \"margin\": 60, \"opacity\": 0.95}",
     "music": "null = không nhạc. Bật: {\"file\": \"music/nhac.mp3\", \"volume\": 0.12, \"duck\": 0.45, \"fadeOut\": 1.5}",
+    "sfx": "Tiếng hiệu ứng tự kêu khi đồ hoạ xuất hiện. null hoặc enabled false = tắt. map: loại đồ hoạ → tên file trong music/sfx/ (lấy từ Drive 02 Video/01 Source thô/03 Âm thanh/Hiệu ứng âm thanh bằng va drive import sfx; đặt tên file khớp map). Loại nào không có trong map (hoặc null) thì im. volume 0–1 = âm lượng tiếng; duck 0–1 = nhạc nền giảm còn bao nhiêu trong lúc tiếng kêu (1 = không giảm). Đồ hoạ lẻ ghi đè trong timeline.json > graphics[]: \"sfx\": \"whoosh.mp3\" | null, \"sfx_volume\": 0.3.",
     "zoom": "intensity 0 = tắt; mode alternate | slow | off",
     "color_grade": "Chỉnh màu nhẹ: brightness/contrast/saturate 1.0 = giữ nguyên (1.1 = +10%); warmth 0–0.3 = ấm hơn."
   }

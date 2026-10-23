@@ -23,6 +23,8 @@ cho agent đọc) + `logo/ fonts/ music/ broll/ style-refs/`. Mẫu đầy đủ
 4. **Font**: mặc định Be Vietnam Pro (đủ dấu). Font riêng → chép vào `fonts/`, đặt `font.file` + `font.family`,
    rồi KIỂM TRA dấu tiếng Việt bằng ảnh gallery (bước 7).
 5. **Nhạc nền**: chỉ nhạc có quyền sử dụng → `music/`, bật `"music": {"file": "music/<tên>.mp3", "volume": 0.12, "duck": 0.45, "fadeOut": 1.5}`.
+   **Tiếng hiệu ứng (SFX)**: file whoosh/pop/tick/ding có quyền sử dụng → `music/sfx/` (Drive: `va drive import sfx`), rồi
+   `sfx.enabled: true` và sửa `sfx.map` cho khớp tên file (loại đồ hoạ → file). Không có file → để `enabled: false`.
 6. **brand.md** — phỏng vấn ngắn rồi điền: xưng hô, tính cách giọng văn, thuật ngữ giữ nguyên, quy tắc viết hoa/số,
    từ cấm, CTA mặc định, handle (`brand.json > handle`).
 7. **Xem thử**: `va gfx-gallery --brand <ten>` → gửi `brand-kit/<ten>/graphics-gallery.png` để người dùng duyệt màu/font.

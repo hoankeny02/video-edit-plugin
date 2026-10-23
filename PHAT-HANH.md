@@ -54,6 +54,7 @@ public nếu muốn ai cũng cài được (khi đó không cần mời).
 | Drive `02 Video` (1.1.0) — setup, footage, publish, link --kiem, compare, import | ✅ lệnh chạy trên studio RBL với ID thật; bước kéo file + `link` trên Drive thật chưa chạy trọn |
 | Drive chế độ `dong-bo` (Drive for Desktop) — Linh chốt dùng cách này | ⚠️ chưa thử — máy RBL chưa cài Drive for Desktop |
 | Sheet Hệ thống Dựng video (1.2.0) — `va sheet`, ghi theo từng bước, `va approve` | ✅ `bash tests/run.sh` 25/25; nối Sheet RBL thật, ghi dòng VD-261023-01 qua connector |
+| Tiếng hiệu ứng SFX (1.3.0) — `brand.json > sfx`, ghi đè từng đồ hoạ, lớp `5-hieu-ung-am-thanh.m4a` | ✅ `bash tests/run.sh` 33/33; dựng thử `--preview` bản sao dự án b5ft-founder với SFX tự tạo bằng ffmpeg. ⚠️ chưa thử với file SFX thật trên Drive, chưa thử lớp SFX trong CapCut |
 
 ## License
 Remotion: miễn phí cho cá nhân và công ty ≤ 3 người. RBL ≥ 4 người dùng cho công việc → mua Company License.
