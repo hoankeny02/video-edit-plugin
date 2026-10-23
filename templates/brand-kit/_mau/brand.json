@@ -40,7 +40,14 @@
       "TitlePop": "pop.mp3",
       "KeywordBadge": "pop.mp3",
       "CounterNumber": "tick.mp3",
-      "CTA": "ding.mp3"
+      "CTA": "ding.mp3",
+      "WhipPan": "whoosh.mp3",
+      "GlitchCut": "whoosh.mp3",
+      "PixelDissolve": "whoosh.mp3",
+      "FilmBurn": "whoosh.mp3",
+      "IrisWipe": "pop.mp3",
+      "SplitScreen": "pop.mp3",
+      "LineCallout": "ding.mp3"
     }
   },
   "zoom": {

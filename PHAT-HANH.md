@@ -55,6 +55,7 @@ public nếu muốn ai cũng cài được (khi đó không cần mời).
 | Drive chế độ `dong-bo` (Drive for Desktop) — Linh chốt dùng cách này | ⚠️ chưa thử — máy RBL chưa cài Drive for Desktop |
 | Sheet Hệ thống Dựng video (1.2.0) — `va sheet`, ghi theo từng bước, `va approve` | ✅ `bash tests/run.sh` 25/25; nối Sheet RBL thật, ghi dòng VD-261023-01 qua connector |
 | Tiếng hiệu ứng SFX (1.3.0) — `brand.json > sfx`, ghi đè từng đồ hoạ, lớp `5-hieu-ung-am-thanh.m4a` | ✅ `bash tests/run.sh` 33/33; dựng thử `--preview` bản sao dự án b5ft-founder với SFX tự tạo bằng ffmpeg. ⚠️ chưa thử với file SFX thật trên Drive, chưa thử lớp SFX trong CapCut |
+| Hiệu ứng đợt 1 (1.4.0) — 8 hiệu ứng lớp video (WhipPan, GlitchCut, LightLeak, IrisWipe, PixelDissolve, FilmBurn, Spotlight, SplitScreen), LineCallout, ZoomPunch digital zoom; `va fx-import`, `va fx-list`, `va sfx-split` | ✅ `bash tests/run.sh` 42/42; `va gfx-gallery --brand rbl`; dựng thử `--preview` bản sao b5ft-founder (12 hiệu ứng + tiếng thật cắt từ file tổng hợp). ⚠️ chưa thử bản 1080p đầy đủ, chưa thử lớp video có hiệu ứng trong CapCut; `--layer overlay` không mang theo hoà trộn screen (FilmBurn nằm ở lớp video) |
 
 ## License
 Remotion: miễn phí cho cá nhân và công ty ≤ 3 người. RBL ≥ 4 người dùng cho công việc → mua Company License.

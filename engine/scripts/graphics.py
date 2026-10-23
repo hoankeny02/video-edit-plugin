@@ -179,11 +179,16 @@ def cmd_check(p):
     tl = p.read_json("work/timeline.json")
     errors = validate(tl)
     res = resolve_graphics(tl)
+    cat = catalog()
     import render
+    from fx_assets import resolve_assets
+    _, _, fx_err = resolve_assets([dict(g) for g in res], p.brand)
+    errors += [f"#{g['id']} {g['type']}: {msg}" for g, msg in fx_err]
     for g in res:
         for b in render.resolve_broll(tl):
-            if g["type"] == "ZoomPunch" and b["mode"] == "full" and g["start"] < b["end"] and b["start"] < g["end"]:
-                errors.append(f"#{g['id']} ZoomPunch bị B-roll câu {b['sentence']} che — sẽ không thấy hiệu ứng")
+            video_fx = g["type"] == "ZoomPunch" or cat.get(g["type"], {}).get("layer") == "video"
+            if video_fx and b["mode"] == "full" and g["start"] < b["end"] and b["start"] < g["end"]:
+                errors.append(f"#{g['id']} {g['type']} (lớp video) bị B-roll câu {b['sentence']} che — sẽ không thấy hiệu ứng")
             if g["hideCaptions"] and g["start"] < b["end"] and b["start"] < g["end"]:
                 errors.append(f"#{g['id']} {g['type']} đè lên B-roll câu {b['sentence']} ({b['file'].split('/')[-1]})"
                               " — cân nhắc dời đồ hoạ hoặc bỏ B-roll đó")
@@ -249,16 +254,24 @@ def cmd_gallery(brand_name):
     pub = Path(tempfile.mkdtemp())
     for f in files:
         link_or_copy(Path(brand["_dir"]) / f, pub / "brand" / f)
-    frames = {"Flash": 20, "ProgressBar": 45}
+    from fx_assets import resolve_assets
+    frames = {"Flash": 20, "ProgressBar": 45, "WhipPan": 38, "GlitchCut": 30, "LightLeak": 34, "IrisWipe": 62,
+              "PixelDissolve": 40, "FilmBurn": 45, "LineCallout": 58}
     out_dir = Path(brand["_dir"]) / "graphics-gallery"
     out_dir.mkdir(exist_ok=True)
     shots = []
     with tempfile.TemporaryDirectory() as tmp:
         for name, spec in catalog().items():
-            if name == "ZoomPunch":
+            props = dict(spec["vi_du_props"])
+            fx, fx_files, fx_err = resolve_assets([{"id": 1, "type": name, "props": props}], brand)
+            if fx_err:
+                info(f"Bỏ {name}: {fx_err[0][1]}")
                 continue
+            for f in fx_files:
+                link_or_copy(Path(brand["_dir"]) / f, pub / "brand" / f)
+            props = fx[0]["props"]
             pf = Path(tmp) / f"{name}.json"
-            pf.write_text(json.dumps({"type": name, "props": spec["vi_du_props"], "brand": rbrand}, ensure_ascii=False),
+            pf.write_text(json.dumps({"type": name, "props": props, "brand": rbrand}, ensure_ascii=False),
                           encoding="utf-8")
             png = out_dir / f"{name}.png"
             info(f"Chụp {name}…")

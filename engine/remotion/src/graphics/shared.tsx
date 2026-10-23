@@ -36,3 +36,13 @@ export const textStroke = (px = 6): React.CSSProperties => ({
 	WebkitTextStroke: `${px}px #000`,
 	paintOrder: 'stroke fill',
 });
+
+// Hiệu ứng lớp video ("layer": "video" trong catalog): nhận chính video người nói (`video`, vẽ được nhiều lần),
+// khung hình cục bộ `frame` (0 = lúc bắt đầu hiệu ứng) và `uid` để đặt id riêng cho filter SVG.
+export type VideoFxProps<P = Record<string, any>> = GfxProps<P> & {frame: number; video: React.ReactNode; uid: string};
+
+// Tiến độ 0→1 trong hiệu ứng và khoảng cách tới điểm cắt (0 ở giữa, 1 ở hai đầu)
+export const fxPhase = (frame: number, frames: number) => {
+	const p = Math.min(Math.max(frame / Math.max(frames - 1, 1), 0), 1);
+	return {p, mid: p < 0.5, edge: Math.abs(p - 0.5) * 2};
+};

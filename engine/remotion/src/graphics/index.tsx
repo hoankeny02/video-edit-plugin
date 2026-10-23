@@ -1,13 +1,17 @@
 import {Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Brand, Graphic, Timeline} from '../types';
-import catalog from './catalog.json';
+import {LineCallout, ZoomText} from './Assets';
 import {BulletList, Compare, CounterNumber} from './Data';
+import {isVideoFx, withDefaults} from './defaults';
 import {Arrow, CTA, Flash, ProgressBar} from './Misc';
+import {SplitScreen, Spotlight} from './Stage';
 import {KeywordBadge, LowerThird, QuoteCard, TitlePop} from './Text';
-import type {GfxProps} from './shared';
+import {FilmBurn, GlitchCut, IrisWipe, LightLeak, PixelDissolve, WhipPan} from './Transitions';
+import type {GfxProps, VideoFxProps} from './shared';
 
 // Thêm component mới: viết component + khai báo trong catalog.json + đăng ký ở đây.
-const REGISTRY: Record<string, React.FC<GfxProps>> = {
+// Lớp phủ (vẽ trên video, xuất được thành lớp overlay trong suốt):
+const REGISTRY: Record<string, React.FC<GfxProps & {uid?: string}>> = {
 	TitlePop,
 	KeywordBadge,
 	CounterNumber,
@@ -18,20 +22,42 @@ const REGISTRY: Record<string, React.FC<GfxProps>> = {
 	QuoteCard,
 	Compare,
 	Flash,
-	ZoomPunch: () => null, // xử lý trong VideoTrack (phóng chính video)
+	LineCallout,
+	ZoomPunch: ZoomText, // chữ khoá (nếu có); phần phóng video nằm trong VideoTrack
 };
 
-type Catalog = Record<string, {props: Record<string, {default?: unknown}>}>;
-
-export const withDefaults = (g: Graphic): Record<string, any> => {
-	const spec = (catalog as Catalog)[g.type]?.props ?? {};
-	const out: Record<string, any> = {};
-	for (const [k, v] of Object.entries(spec)) if (v.default !== undefined) out[k] = v.default;
-	return {...out, ...g.props};
+// Lớp video ("layer": "video" trong catalog): nhận chính video người nói để biến đổi — xem VideoStage
+const VIDEO_FX: Record<string, React.FC<VideoFxProps>> = {
+	WhipPan,
+	GlitchCut,
+	LightLeak,
+	IrisWipe,
+	PixelDissolve,
+	FilmBurn,
+	Spotlight,
+	SplitScreen,
 };
+
+export {withDefaults};
 
 export const activeGraphics = (timeline: Timeline, t: number) =>
 	(timeline.graphics ?? []).filter((g) => t >= g.start && t < g.end);
+
+// Bọc video người nói bằng các hiệu ứng lớp video đang chạy (lồng nhau theo thứ tự trong timeline)
+export const VideoStage: React.FC<{timeline: Timeline; brand: Brand; children: React.ReactNode}> = ({timeline, brand, children}) => {
+	const frame = useCurrentFrame();
+	const fps = timeline.fps;
+	let node = children;
+	for (const g of timeline.graphics ?? []) {
+		const C = VIDEO_FX[g.type];
+		if (!C || !isVideoFx(g.type)) continue;
+		const from = Math.round(g.start * fps);
+		const dur = Math.round((g.end - g.start) * fps);
+		if (frame < from || frame >= from + dur) continue;
+		node = <C key={g.id} props={withDefaults(g)} brand={brand} frames={dur} frame={frame - from} video={node} uid={String(g.id)} />;
+	}
+	return <>{node}</>;
+};
 
 export const GraphicsLayer: React.FC<{timeline: Timeline; brand: Brand}> = ({timeline, brand}) => {
 	const fps = timeline.fps;
@@ -47,7 +73,7 @@ export const GraphicsLayer: React.FC<{timeline: Timeline; brand: Brand}> = ({tim
 				return (
 					<Sequence key={g.id} from={from} durationInFrames={dur} name={`${g.type} #${g.id}`} layout="none">
 						<div style={{position: 'absolute', inset: 0}}>
-							<C props={withDefaults(g)} brand={brand} frames={dur} />
+							<C props={withDefaults(g)} brand={brand} frames={dur} uid={String(g.id)} />
 						</div>
 					</Sequence>
 				);

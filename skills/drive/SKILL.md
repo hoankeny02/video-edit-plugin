@@ -19,7 +19,7 @@ Media Assets/
     │   ├── 01 Footage theo việc/<VD-… · tên>/   video thô + kịch bản của MỘT video
     │   ├── 02 B-roll dùng chung/                ↔ brand-kit/<b>/broll/
     │   ├── 03 Âm thanh/ Nhạc nền/  ↔ music/   ·   Hiệu ứng âm thanh/  ↔ music/sfx/
-    │   ├── 04 Đồ hoạ động & Intro-Outro/        ↔ do-hoa-dong/ (engine chưa tự dùng — để dựng tay)
+    │   ├── 04 Đồ hoạ động & Intro-Outro/        ↔ do-hoa-dong/ (kẻ line, film burn → va fx-import; intro/outro để dựng tay)
     │   └── 05 Video tham khảo/                  ↔ style-refs/
     └── 02 Final/
         ├── 00 Mẫu đã duyệt/
@@ -69,7 +69,11 @@ Chế độ `dong-bo`: `va drive compare <nhom>` (không cần --file) đọc th
    `va drive import <nhom> <file|thư mục|.zip>` (không ghi đè). B-roll mới → `va broll-scan` + mô tả (skill **broll**).
    Nhạc mới → hỏi có đặt làm nhạc mặc định không; **chỉ nhạc có giấy phép**.
    Tiếng hiệu ứng mới (`sfx` → `music/sfx/`) → bật `brand.json > sfx.enabled` và sửa `sfx.map` cho khớp tên file
-   (loại đồ hoạ → file), rồi `va gfx-check` trên 1 dự án để kiểm tra không còn "thiếu file tiếng".
+   (loại đồ hoạ → file), rồi `va gfx-check` trên 1 dự án để kiểm tra không còn "thiếu file tiếng". File tổng hợp nhiều tiếng
+   → `va sfx-split` (skill **motion**).
+   Đồ hoạ động mới (`do-hoa`): kẻ line nền trong suốt / film burn ngắn → `va fx-import <zip|thư mục> --brand <b>` thay vì
+   `va drive import do-hoa` — đọc thẳng trong .zip, đổi sang bản nhẹ (ProRes 4K 80MB → WebM ~20KB), không giữ bản gốc trên máy
+   (bản gốc ở lại Drive). Xong gửi người dùng ảnh `do-hoa-dong/_preview-<nhóm>.jpg`.
 4. ⬆️ chỉ có trên máy → nhờ người dùng kéo lên đúng thư mục (gửi link) để đồng bộ cho người khác trong đội.
 Logo/ảnh người cần cho video (LowerThird, CTA, thumbnail) → tìm trong `01 Ảnh/01 Source thô` (anh_source_id), file nhỏ
 (≤ 20KB) lấy bằng `download_file_content`, lớn hơn → nhờ người dùng tải về.
