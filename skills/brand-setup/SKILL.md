@@ -27,6 +27,9 @@ cho agent đọc) + `logo/ fonts/ music/ broll/ style-refs/`. Mẫu đầy đủ
    từ cấm, CTA mặc định, handle (`brand.json > handle`).
 7. **Xem thử**: `va gfx-gallery --brand <ten>` → gửi `brand-kit/<ten>/graphics-gallery.png` để người dùng duyệt màu/font.
 8. Gợi ý bước sau: thêm B-roll dùng chung vào `broll/` (cảnh sản phẩm, cửa hàng, team…) và 1–3 video mẫu vào `style-refs/`.
+   Studio đã nối Drive (`va drive status`) → lấy từ Drive thay vì hỏi file: logo ở `01 Ảnh/01 Source thô/01 Logo & nhận diện`,
+   B-roll / nhạc nền / video tham khảo ở `02 Video/01 Source thô/…` — skill **drive** mục C (`va drive compare` → người dùng
+   tải → `va drive import`).
 
 ## B. Học phong cách từ video mẫu ("làm giống video này")
 1. Chép video mẫu vào `brand-kit/<b>/style-refs/` (sao chép, không di chuyển).

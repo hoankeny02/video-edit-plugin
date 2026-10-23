@@ -2,6 +2,10 @@
 
   va new <ten> <video> --brand rbl [--script file] [--broll thư-mục]
          [--platform tiktok] [--length 60] [--style "năng động, nhiều chữ"] [--goal "theo dõi kênh"]
+         [--ten "Đặt KPI bottom up"] [--ct CT-…]
+
+Mỗi dự án có mã việc VD-YYMMDD-NN (tự cấp, không đổi) — dùng làm tên thư mục/file trên Google Drive
+(02 Video/01 Source thô/01 Footage theo việc/<VD · tên> và 02 Final/<tháng>/<VD · tên>). --ct gắn mã Content của Agent Content.
 """
 import argparse
 import json
@@ -10,6 +14,20 @@ from datetime import date
 from pathlib import Path
 
 from common import brand_dir, die, info, projects_dir, studio
+
+
+def next_video_id():
+    """VD-YYMMDD-NN: NN tăng dần trong ngày, tính trên mọi dự án của studio."""
+    prefix = f"VD-{date.today():%y%m%d}-"
+    used = set()
+    for f in projects_dir().glob("*/project.json"):
+        try:
+            v = json.loads(f.read_text(encoding="utf-8")).get("video_id", "")
+        except (json.JSONDecodeError, OSError):
+            continue
+        if v.startswith(prefix):
+            used.add(int(v[len(prefix):] or 0))
+    return f"{prefix}{(max(used) + 1 if used else 1):02d}"
 
 
 def main():
@@ -23,6 +41,9 @@ def main():
     ap.add_argument("--length", type=int, help="độ dài mong muốn (giây)")
     ap.add_argument("--style", help="phong cách mong muốn, mô tả tự do")
     ap.add_argument("--goal", help="mục tiêu / CTA")
+    ap.add_argument("--ten", help="tên hiển thị (có dấu) — dùng trong tên thư mục Drive")
+    ap.add_argument("--ct", help="mã Content của Agent Content, ví dụ CT-0012")
+    ap.add_argument("--task", help="mã phiếu sản xuất (TASK-…) bên Agent Content")
     a = ap.parse_args()
     d = projects_dir() / a.name
     for sub in ("input/broll", "work", "output/carousel"):
@@ -32,6 +53,10 @@ def main():
     if a.brand:
         brand_dir(a.brand)  # báo lỗi nếu brand không tồn tại
         meta["brand"] = a.brand
+    meta.setdefault("video_id", next_video_id())
+    for k in ("ten", "ct", "task"):
+        if getattr(a, k):
+            meta[k] = getattr(a, k)
     brief = meta.setdefault("brief", {})
     for k in ("platform", "length", "style", "goal"):
         if getattr(a, k):
@@ -58,7 +83,19 @@ def main():
                 shutil.copy2(f, d / "input" / "broll" / f.name)
                 n += 1
         info(f"Đã sao chép {n} B-roll.")
-    info(f"Dự án sẵn sàng: projects/{a.name}/  (brand: {meta.get('brand', 'CHƯA CHỌN')})")
+    import tracker
+    from common import Project
+    p = Project(a.name)
+    has_raw = any(p.input.glob("raw.*"))
+    if tracker.connected():
+        f = tracker.viec_fields(p, p.read_script() if (a.script or not tracker.find_row("Viec", meta["video_id"])) else None)
+        row = tracker.find_row("Viec", meta["video_id"])
+        if not row or row.get("Trạng thái") in ("", "Mới", "Chờ footage"):
+            f["Trạng thái"] = "Mới" if has_raw else "Chờ footage"
+        tracker.upsert("Viec", meta["video_id"], f)
+        tracker.hint_push()
+    info(f"Dự án sẵn sàng: projects/{a.name}/  · mã {meta['video_id']}" + (f" · {meta['ct']}" if meta.get("ct") else "")
+         + f"  (brand: {meta.get('brand', 'CHƯA CHỌN')})")
 
 
 if __name__ == "__main__":

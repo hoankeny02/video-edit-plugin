@@ -93,6 +93,8 @@ def main():
         music_note="" if music else "   ← video này KHÔNG có nhạc nền, bỏ qua",
     ), encoding="utf-8")
     info(f"Xong trong {time.time() - t0:.0f}s → output/export/ (đọc HUONG-DAN-GHEP.txt)")
+    import tracker
+    tracker.step(p, "Xuất", f"Bộ file CapCut: {', '.join(n for _, n in jobs)} + phu-de.srt", dang_lam="Xuất")
 
 
 if __name__ == "__main__":

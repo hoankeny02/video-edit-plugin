@@ -1,0 +1,91 @@
+{
+  "_ghi_chu": "Cấu trúc Google Sheet 'Hệ thống Dựng video' (mỗi brand một file, đặt trong Media Assets › 02 Video). Tiêu đề cột ở dòng 3. Agent tìm cột theo TÊN — đổi thứ tự cột không sao, đổi tên cột thì báo agent.",
+  "phien_ban": 1,
+  "header_row": 3,
+  "tabs": {
+    "Viec": {
+      "title": "01 Brief & Việc",
+      "mo_ta": "Mỗi dòng một video (VD ID). Brief / Kịch bản từ Agent 01: chỉ đọc — sửa bên Agent Content.",
+      "id_col": "VD ID",
+      "columns": ["VD ID", "Tên dự án", "Tháng", "Brand", "Nguồn", "CT ID", "TASK ID", "Kênh", "Tỷ lệ", "Thời lượng mục tiêu",
+                  "Brief / Kịch bản", "Phong cách", "Mục tiêu / CTA", "Hạn", "Trạng thái", "Bước đang làm", "Bản duyệt",
+                  "Người duyệt", "Ngày duyệt", "Link footage thô", "Link final", "Link đồ hoạ từ Agent Ảnh", "Ghi chú"],
+      "widths": {"Tên dự án": 220, "Brief / Kịch bản": 340, "Phong cách": 180, "Mục tiêu / CTA": 200, "Link footage thô": 200,
+                 "Link final": 200, "Link đồ hoạ từ Agent Ảnh": 200, "Ghi chú": 220},
+      "enums": {
+        "Nguồn": ["Trực tiếp", "Agent 01 – Content"],
+        "Kênh": ["TikTok", "Reels", "Shorts", "Facebook", "YouTube"],
+        "Tỷ lệ": ["9:16", "4:5", "1:1", "16:9"],
+        "Trạng thái": ["Mới", "Chờ footage", "Đang dựng", "Chờ duyệt", "Cần sửa", "Đã duyệt", "Chờ upload", "Đã bàn giao", "Tạm dừng"],
+        "Bước đang làm": ["Cắt thô", "Phụ đề", "B-roll", "Motion", "QA", "Xuất"]
+      }
+    },
+    "Source": {
+      "title": "02 Source",
+      "mo_ta": "Tư liệu trong Media Assets › 02 Video › 01 Source thô (nhóm khớp 5 thư mục). Logo, ảnh người, bối cảnh dùng chung: Sheet Hệ thống Design ảnh (01 Ảnh).",
+      "id_col": "VS ID",
+      "columns": ["VS ID", "Nhóm", "Tên", "Tag", "Thời lượng", "Độ phân giải", "Link Drive", "Drive File ID", "Quyền dùng",
+                  "Trạng thái", "Dùng trong VD", "Ghi chú"],
+      "widths": {"Tên": 240, "Tag": 220, "Link Drive": 220, "Dùng trong VD": 200, "Ghi chú": 240},
+      "enums": {
+        "Nhóm": ["Footage", "B-roll", "Âm thanh", "Đồ hoạ động", "Tham khảo"],
+        "Quyền dùng": ["Nội bộ", "Thương mại", "Chưa rõ"],
+        "Trạng thái": ["Đã duyệt", "Chưa kiểm", "Không dùng"]
+      }
+    },
+    "Recap": {
+      "title": "03 Recap dựng",
+      "mo_ta": "Nhật ký quá trình: mỗi bước cắt / phụ đề / B-roll / motion / xem thử / QA / sửa / duyệt / xuất / bàn giao một dòng.",
+      "id_col": null,
+      "columns": ["VD ID", "Bước", "Phiên bản", "Ngày", "Đã làm / đổi gì", "Góp ý người dùng", "Kết quả video-qa", "Quyết định", "Ghi chú"],
+      "widths": {"Đã làm / đổi gì": 320, "Góp ý người dùng": 260, "Kết quả video-qa": 280, "Ghi chú": 200},
+      "enums": {
+        "Bước": ["Cắt thô", "Phụ đề", "B-roll", "Motion", "Xem thử", "QA", "Sửa", "Duyệt", "Xuất", "Bàn giao"],
+        "Quyết định": ["Sửa tiếp", "Duyệt", "Chấp nhận lỗi", "Tạm dừng"]
+      }
+    },
+    "TieuChuan": {
+      "title": "04 Tiêu chuẩn",
+      "mo_ta": "Agent (subagent video-qa) kiểm video theo các tiêu chuẩn này. Vùng che là ước lượng chung — kiểm lại trên app khi nền tảng đổi giao diện.",
+      "id_col": "Nền tảng",
+      "columns": ["Nền tảng", "Tỷ lệ", "Vùng an toàn", "Độ dài", "Phụ đề", "Nhạc", "Thông số xuất"],
+      "widths": {"Vùng an toàn": 280, "Độ dài": 180, "Phụ đề": 260, "Nhạc": 240, "Thông số xuất": 240},
+      "enums": {}
+    }
+  },
+  "kenh": {"tiktok": "TikTok", "reels": "Reels", "instagram": "Reels", "shorts": "Shorts", "youtube shorts": "Shorts",
+           "facebook": "Facebook", "youtube": "YouTube"},
+  "tieu_chuan": [
+    ["TikTok", "9:16 (1080×1920)", "Dưới ~20% (caption, tên kênh), cột phải ~15% (nút tim/bình luận), trên ~8%", "15–90 giây; vào ý trong 3 giây đầu", "Cao 0.65–0.75 khung, ≤ 2 dòng, ≤ 16 ký tự/dòng, đúng dấu tiếng Việt", "Chỉ nhạc có giấy phép (thư viện brand / thư viện thương mại của TikTok); tự giảm khi đang nói", "MP4 H.264 + AAC, 30fps, 1080×1920"],
+    ["Reels", "9:16 (1080×1920)", "Dưới ~20%, cột phải ~12%; lưới trang cá nhân cắt còn 4:5 giữa khung", "15–90 giây", "Như TikTok; nội dung chính nằm trong khung giữa 4:5", "Chỉ nhạc có giấy phép; không để logo/watermark TikTok", "MP4 H.264 + AAC, 30fps, 1080×1920"],
+    ["Shorts", "9:16 (1080×1920)", "Dưới ~25% (tiêu đề, nút đăng ký), cột phải ~15%", "≤ 60 giây (ưu tiên 30–45)", "Đặt cao hơn TikTok một chút (0.62–0.70)", "Chỉ nhạc có giấy phép; tránh nhạc dễ bị Content ID", "MP4 H.264 + AAC, 30fps, 1080×1920"],
+    ["Facebook", "4:5 (1080×1350) feed hoặc 9:16 Reels", "Dưới ~15% (nút tương tác)", "30–120 giây", "Bắt buộc — nhiều người xem tắt tiếng; chữ lớn, tương phản cao", "Chỉ nhạc có giấy phép; video phải hiểu được khi tắt tiếng", "MP4 H.264 + AAC, 30fps"]
+  ],
+  "huong_dan": [
+    ["HỆ THỐNG DỰNG VIDEO — Agent Video (plugin video-edit)"],
+    ["File này là nơi quản lý mọi việc dựng video của brand: Brief / kịch bản, tư liệu (video thô, B-roll, nhạc), thành phẩm, quá trình sửa – duyệt."],
+    [""],
+    ["CÁCH DÙNG"],
+    ["1. Giao việc trực tiếp: nói với Claude (/video-edit:edit-video) và đưa video thô. Agent tạo dòng ở tab 01 với VD ID, ghi brief (kênh, độ dài, phong cách, CTA)."],
+    ["2. Việc từ Agent Content: kịch bản đã duyệt ở 04 Production được chép sang tab 01 (Nguồn = Agent 01 – Content, có CT ID), gắn nhãn [CHỈ ĐỌC — sửa ở Agent Content]. Muốn sửa lời thì sửa bên Agent Content."],
+    ["3. Video thô của từng việc nằm ở Media Assets › 02 Video › 01 Source thô › 01 Footage theo việc › <VD ID · tên>. Link ghi ở cột Link footage thô."],
+    ["4. Tư liệu dùng chung (B-roll, âm thanh, đồ hoạ động, video tham khảo) nằm trong 02 Video › 01 Source thô và có một dòng ở tab 02 Source. Nhạc: cột Quyền dùng phải rõ — Chưa rõ thì không dùng cho quảng cáo."],
+    ["5. Logo, ảnh người, bối cảnh, sản phẩm dùng chung với ảnh: Media Assets › 01 Ảnh › 01 Source thô (Sheet Hệ thống Design ảnh). Đồ hoạ Agent Ảnh làm cho video: cột Link đồ hoạ từ Agent Ảnh."],
+    ["6. Mỗi bước (cắt thô, phụ đề, B-roll, motion, xem thử, QA, sửa, duyệt, xuất, bàn giao) agent ghi một dòng ở tab 03 Recap dựng và cập nhật cột Bước đang làm / Trạng thái ở tab 01."],
+    ["7. Thành phẩm đã duyệt nằm ở Media Assets › 02 Video › 02 Final › <năm-tháng> › <VD ID · tên>. Link ghi ở cột Link final (tab 01)."],
+    ["8. Agent (subagent video-qa) kiểm video theo tab 04 Tiêu chuẩn."],
+    [""],
+    ["TRẠNG THÁI VIỆC (tab 01)"],
+    ["Mới / Chờ footage → Đang dựng → Chờ duyệt (bản cắt thô, bản xem thử) → (Cần sửa → Đang dựng…) → Đã duyệt → Chờ upload → Đã bàn giao. Tạm dừng: dừng giữa chừng."],
+    ["Chờ upload = agent đã gom bộ bàn giao và tạo thư mục Final, chờ file lên Drive (Drive for Desktop đồng bộ, hoặc người dùng kéo vào). Agent đối chiếu tên + dung lượng trên Drive xong mới chuyển Đã bàn giao."],
+    [""],
+    ["QUY ƯỚC ĐẶT TÊN"],
+    ["Việc: VD-YYMMDD-NN  ·  Tư liệu: VS-NNN  ·  File thành phẩm: VD-…-9x16.mp4, VD-….srt (phụ đề), VD-…-capcut.zip (bộ file có lớp), VD-…-carousel-01.png, VD-…-nguon.zip (file để mở lại sửa)."],
+    ["Video thô: 01 Footage theo việc › VD-261023-01 · Đặt KPI bottom up › VD-261023-01-raw.mp4 (+ kịch bản)."],
+    ["Thư mục Final: 02 Final › 2026-10 › VD-261023-01 · Đặt KPI bottom up › (video, .srt, .zip) + _nguon (manifest.json)."],
+    ["Sửa sau khi đã bàn giao: thay file cùng tên trên Drive (Drive giữ lịch sử phiên bản); agent ghi dòng Sửa + Bàn giao ở tab 03."],
+    [""],
+    ["LƯU Ý"],
+    ["Tiêu đề cột ở dòng 3. Đổi thứ tự cột được; đổi TÊN cột thì báo agent. Agent chỉ ghi ô nó thay đổi — cột Ghi chú và ô bạn tự điền được giữ nguyên. Không xoá dòng của việc đã bàn giao."]
+  ]
+}

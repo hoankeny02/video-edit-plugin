@@ -19,6 +19,8 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 Chạy nền (video 3 phút: MP4 ~4–8 phút; bộ có lớp lâu hơn ~2–3 lần vì dựng từng lớp).
 
 ## Trước khi xuất
+- Người dùng vừa nói duyệt → `va approve <ten> --nguoi "<tên người duyệt>"` (ghi Bản duyệt / Người duyệt / Ngày duyệt vào
+  project.json và Sheet). Không tự suy ra là đã duyệt.
 - `va status <ten>`: bản xem thử phải mới hơn timeline/brand (không có 🔄). Nếu cũ → dựng lại xem thử và chạy
   subagent **video-qa** trước.
 - Kiểm tra dung lượng ổ (`va doctor`): bộ có lớp (ProRes 4444, đã nén) nặng ~0,5–1GB mỗi phút video; lúc dựng cần trống gấp 4 lần.
@@ -29,3 +31,6 @@ Chạy nền (video 3 phút: MP4 ~4–8 phút; bộ có lớp lâu hơn ~2–3 l
   video cắt → B-roll → chữ & đồ hoạ; nhạc ở track âm thanh. Muốn tự làm phụ đề trong CapCut → nhập `phu-de.srt`
   và tắt lớp chữ.
 - Nói rõ: file project CapCut (.draft) **chưa hỗ trợ** — CapCut không công bố định dạng, đổi theo phiên bản.
+- Studio đã nối Drive (`va drive status`) → bàn giao luôn theo skill **drive** mục D (`va drive publish <ten>`): MP4, .srt,
+  bộ CapCut (.zip), carousel và file nguồn vào `02 Final/<tháng>/<VD · tên>`. Muốn có bộ CapCut trên Drive thì `va export`
+  trước `va drive publish`.

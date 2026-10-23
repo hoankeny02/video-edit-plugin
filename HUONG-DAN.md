@@ -97,6 +97,22 @@ Làm dở? Gõ lại lệnh với tên video → agent làm tiếp đúng chỗ.
 **Mở trong CapCut:** kéo mọi file vào timeline, **tất cả đặt tại 00:00**, xếp từ dưới lên: video cắt → B-roll → chữ & đồ hoạ;
 nhạc ở track âm thanh. *(File project CapCut gốc chưa hỗ trợ — CapCut không công bố định dạng.)*
 
+### Lưu lên Google Drive (tuỳ chọn)
+Nói "nối Drive" và dán link thư mục **Media Assets/02 Video** của brand. Agent tạo các thư mục còn thiếu rồi dùng chung cấu trúc:
+
+```
+02 Video/
+├── 01 Source thô/   01 Footage theo việc/<VD · tên> · 02 B-roll dùng chung · 03 Âm thanh (Nhạc nền, Hiệu ứng âm thanh)
+│                    04 Đồ hoạ động & Intro-Outro · 05 Video tham khảo
+└── 02 Final/        00 Mẫu đã duyệt · <năm-tháng>/<VD · tên>/  (MP4, .srt, bộ CapCut .zip, carousel, file nguồn .zip)
+```
+Mỗi video có mã **VD-YYMMDD-NN**. Video lớn không đi qua Claude được → agent tạo sẵn thư mục, gửi link, **bạn kéo file vào**,
+rồi agent kiểm lại tên + dung lượng trên Drive mới báo "đã bàn giao". Máy có Google Drive for Desktop thì agent chép thẳng.
+
+### Sheet "Hệ thống Dựng video" (tuỳ chọn)
+Nói "nối Sheet" và dán link Sheet trong `02 Video`. Agent tự ghi tiến độ từng video: tab 01 (brief, trạng thái, bước đang làm,
+duyệt, link), tab 02 (tư liệu trên Drive), tab 03 (nhật ký từng bước). Agent chỉ ghi ô nó đổi — ô bạn tự ghi được giữ nguyên.
+
 ---
 
 ## 6. Mẹo quay để agent cắt chuẩn
