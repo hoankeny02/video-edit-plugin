@@ -92,8 +92,8 @@ def load_config():
     with open(CONFIG_FILE, encoding="utf-8") as f:
         cfg = json.load(f)
     tr = cfg["transcribe"]
-    if tr["backend"] == "auto":  # chip Apple → mlx (nhanh); máy khác → faster-whisper
-        tr["backend"] = "mlx" if IS_MAC and platform.machine() == "arm64" else "faster"
+    if tr["backend"] == "auto":  # mọi máy (kể cả Mac chip Apple) dùng faster-whisper + model cục bộ
+        tr["backend"] = "faster"
     return cfg
 
 

@@ -2,8 +2,9 @@
 import argparse
 import os
 import time
+from pathlib import Path
 
-from common import Project, die, info, load_config, probe, run, tool
+from common import RUNTIME, Project, die, info, load_config, probe, run, tool
 
 MLX_REPOS = {
     "large-v3": "mlx-community/whisper-large-v3-mlx",
@@ -21,10 +22,25 @@ def extract_audio(p):
     return wav
 
 
+def faster_model_dir(model):
+    """Model faster-whisper nằm trong ~/.video-agent/models/faster-whisper-<model> (file thật, từ điển vocabulary.json).
+    Chưa có thì tải 1 lần vào đó; --model cũng nhận thẳng đường dẫn tới một thư mục model."""
+    from faster_whisper import download_model
+    d = Path(model).expanduser() if Path(model).expanduser().is_dir() else RUNTIME / "models" / f"faster-whisper-{model}"
+    if not (d / "model.bin").exists():
+        info(f"Tải model {model} (~3GB) vào {d} — chỉ lần đầu…")
+        download_model(model, output_dir=str(d))
+    if not (d / "vocabulary.json").exists():
+        die(f"Model ở {d} thiếu file từ điển vocabulary.json. Xoá thư mục đó rồi chạy lại để tải bản đúng.")
+    return d
+
+
 def with_faster(wav, model, lang):
     from faster_whisper import WhisperModel
-    info(f"faster-whisper {model} (CPU). Lần đầu sẽ tải model ~3GB…")
-    m = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=os.cpu_count())
+    d = faster_model_dir(model)
+    info(f"faster-whisper {model} (CPU) từ {d}. Chậm hơn thời lượng video một chút…")
+    m = WhisperModel(str(d), device="cpu", compute_type="int8", cpu_threads=os.cpu_count(),
+                     local_files_only=True)
     # Tự đọc WAV 16kHz (tránh lỗi phiên bản PyAV bên trong faster-whisper)
     import wave
     import numpy as np
