@@ -189,6 +189,45 @@ g = export.GUIDE.format(dur=6, broll_note="", music_note="", sfx_note=" (3 tiế
 assert "5-hieu-ung-am-thanh.m4a" in g and "(3 tiếng)" in g
 PYEOF
 
+echo "■ Hiệu ứng dạng file (fx-import / sfx-split / asset) — không dựng"
+mkdir -p "$T/fxsrc/Kẻ line" "$T/fxsrc/Transitions fire"
+# kẻ line giả: nền trong suốt, vạch trắng dài dần trong 1s rồi đứng yên tới 3s
+"$FF" -v error -y -f lavfi -i "color=black:s=320x180:d=3:r=10,format=rgba" -vf "geq=r=255:g=255:b=255:a='if(between(Y,85,88)*lte(X,20+min(T,1)*260),255,0)'" -c:v prores_ks -profile:v 4444 -pix_fmt yuva444p10le "$T/fxsrc/Kẻ line/01-1.mov"
+cp "$T/fxsrc/Kẻ line/01-1.mov" "$T/fxsrc/Kẻ line/01-2.mov"
+"$FF" -v error -y -f lavfi -i "color=black:s=216x384:d=1" -vf "drawbox=x='t*200':y=0:w=60:h=384:color=orange:t=fill" "$T/fxsrc/Transitions fire/Film 01.mp4"
+(cd "$T/fxsrc" && zip -qr "$T/fx.zip" .)
+expect_out "2 mới, 1 bản trùng" "fx-import đọc .zip: 1 line + 1 film, bỏ bản trùng hình" "$VA" fx-import "$T/fx.zip" --brand demo
+"$PY" -c "
+import json;i=json.load(open('brand-kit/demo/do-hoa-dong/index.json'))
+a,b=i['ke-line/01-1'],i['ke-line/01-2'];l,al,real=(a,b,'ke-line/01-1') if 'kind' in a else (b,a,'ke-line/01-2');f=i['transitions-fire/film-01']
+assert l['kind']=='line' and l['file'].endswith('.webm') and 0.8<=l['in']<=1.3 and l['box'][2]-l['box'][0]>0.6, l
+assert al=={'alias':real}, al
+assert f['kind']=='film' and f['blend']=='screen', f" && ok "index.json: đo đoạn vẽ vào + khung bao, film = screen, alias bản trùng" || bad "index.json sai"
+[ -f brand-kit/demo/do-hoa-dong/_preview-ke-line.jpg ] && ok "có ảnh xem nhanh nhóm kẻ line" || bad "thiếu _preview-ke-line.jpg"
+expect_out "0 mới, 0 bản trùng hình (ghi alias), 3 đã có" "fx-import lần 2 bỏ qua file đã có" "$VA" fx-import "$T/fx.zip" --brand demo
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "resolve_assets: id/alias → file brand, tự chọn, mẫu sai bị bỏ" || bad "resolve_assets sai"
+import sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import load_brand
+from fx_assets import resolve_assets
+b = load_brand("demo")
+import json
+idx = json.load(open("brand-kit/demo/do-hoa-dong/index.json"))
+alias = next(k for k, v in idx.items() if "alias" in v)
+gs = [{"id": 1, "type": "LineCallout", "props": {"asset": alias}}, {"id": 2, "type": "FilmBurn", "props": {}},
+      {"id": 3, "type": "LineCallout", "props": {"asset": "khong-co"}}, {"id": 4, "type": "Flash", "props": {}}]
+keep, files, err = resolve_assets(gs, b)
+assert [g["id"] for g in keep] == [1, 2, 4], keep
+assert keep[0]["props"]["_asset"]["id"] == idx[alias]["alias"] and keep[0]["props"]["_asset"]["file"].startswith("brand/do-hoa-dong/")
+assert files[0].startswith("do-hoa-dong/ke-line/01-") and files[1] == "do-hoa-dong/transitions-fire/film-01.mp4", files
+assert err[0][0]["id"] == 3
+PYEOF
+"$FF" -v error -y -f lavfi -i "sine=f=600:d=0.3" -f lavfi -i "anullsrc=d=0.5" -f lavfi -i "sine=f=900:d=0.4" -filter_complex "[0][1][2]concat=n=3:v=0:a=1" "$T/tong-hop.m4a"
+expect_out "| 2 |" "sfx-split --dry tìm được 2 tiếng theo khoảng lặng" "$VA" sfx-split "$T/tong-hop.m4a" --brand demo --dry
+expect_code 0 "sfx-split --names cắt thành file" "$VA" sfx-split "$T/tong-hop.m4a" --brand demo --names "beep-thap,beep-cao"
+[ -f brand-kit/demo/music/sfx/beep-thap.mp3 ] && [ -f brand-kit/demo/music/sfx/beep-cao.mp3 ] && ok "có beep-thap.mp3 + beep-cao.mp3" || bad "sfx-split không ra file"
+expect_out "đã có — giữ nguyên" "sfx-split không ghi đè file đã có" "$VA" sfx-split "$T/tong-hop.m4a" --brand demo --cuts "0 0.8" --names "beep-thap,moi"
+
 cd "$PLUGIN" && rm -rf "$T"
 echo
 echo "Kết quả: $PASS đạt, $FAIL lỗi"

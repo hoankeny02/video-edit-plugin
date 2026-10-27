@@ -3,7 +3,7 @@
     "backend": "auto",
     "model": "large-v3",
     "language": "vi",
-    "_ghi_chu": "backend: 'auto' (Mac chip Apple → mlx, máy khác → faster) | 'mlx' | 'faster' | 'openai' (trả phí, cần OPENAI_API_KEY, phải hỏi người dùng). Máy yếu: model 'large-v3-turbo' nhanh hơn ~3 lần, kém chính xác hơn chút."
+    "_ghi_chu": "backend: 'auto' (mọi máy → faster-whisper, model ở ~/.video-agent/models/faster-whisper-<model>, từ điển vocabulary.json) | 'faster' | 'mlx' (Mac chip Apple, nhanh hơn nhưng không dùng vocabulary.json) | 'openai' (trả phí, cần OPENAI_API_KEY, phải hỏi người dùng). Máy yếu: model 'large-v3-turbo' nhanh hơn ~3 lần, kém chính xác hơn chút."
   },
   "cut": {
     "silence_max": 0.4,

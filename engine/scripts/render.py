@@ -81,6 +81,10 @@ def prepare(p):
     from graphics import resolve_graphics, resolve_sfx
     tl["graphics"] = resolve_graphics(tl)
     brand = p.brand
+    from fx_assets import resolve_assets
+    tl["graphics"], fx_files, fx_err = resolve_assets(tl["graphics"], brand)
+    for g, msg in fx_err:
+        info(f"⚠️ Đồ hoạ #{g['id']} {g['type']} bị bỏ: {msg}")
     rbrand, brand_files = brand_for_render(brand)
     tl["sfx_events"], missing = resolve_sfx(tl["graphics"], tl, brand)
     for g, rel in missing:
@@ -90,7 +94,7 @@ def prepare(p):
     if pub.exists():
         shutil.rmtree(pub)
     bdir = Path(brand["_dir"])
-    need = [tl["source"]["file"]] + [b["file"] for b in tl["broll"]] + [f"brand/{f}" for f in brand_files] + \
+    need = [tl["source"]["file"]] + [b["file"] for b in tl["broll"]] + [f"brand/{f}" for f in brand_files + fx_files] + \
         [e["file"] for e in tl["sfx_events"]]
     for rel in dict.fromkeys(need):
         top, rest = rel.split("/", 1)

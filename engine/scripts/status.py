@@ -117,8 +117,9 @@ def doctor():
         checks.append((f"Python: {mod}", importlib.util.find_spec(mod) is not None, "chạy cài đặt"))
     checks.append(("Node.js", shutil.which("node") is not None, "cài Node.js LTS từ nodejs.org"))
     checks.append(("Remotion", (RUNTIME / "remotion" / "node_modules" / "remotion").exists(), "tự cài ở lần dựng đầu tiên"))
-    hub = Path.home() / ".cache" / "huggingface" / "hub"
-    checks.append(("Model chuyển giọng nói", any(hub.glob("models--*whisper-large-v3*")) if hub.exists() else False,
+    mdir = RUNTIME / "models" / "faster-whisper-large-v3"
+    checks.append((f"Model chuyển giọng nói ({mdir})",
+                   (mdir / "model.bin").exists() and (mdir / "vocabulary.json").exists(),
                    "tự tải ~3GB ở lần đầu chuyển giọng nói"))
     pw = Path(os.environ.get("LOCALAPPDATA", "")) / "ms-playwright" if IS_WIN else \
         Path.home() / ("Library/Caches/ms-playwright" if IS_MAC else ".cache/ms-playwright")
