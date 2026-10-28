@@ -11,7 +11,7 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 `${CLAUDE_PLUGIN_ROOT}/engine/remotion/src/graphics/catalog.json`. Ảnh xem trước mọi mẫu: `brand-kit/<brand>/graphics-gallery.png`
 (tạo lại bằng `va gfx-gallery --brand <brand>` sau khi đổi brand — gửi ảnh này khi người dùng hỏi "có những kiểu nào").
 
-## Thư viện (21 component)
+## Thư viện (25 component)
 
 | Người dùng nói kiểu… | type |
 |---|---|
@@ -37,6 +37,10 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 | "đèn rọi vào tôi", "tối xung quanh" | `Spotlight` ★ (x, y, radius) |
 | "chia đôi màn hình trên rộng dưới cận", "chia 3 cột" | `SplitScreen` ★ (layout rows/cols/rows-cols; x, y = mặt) |
 | "kẻ line chú thích", "đường kẻ chỉ vào … kèm chữ" | `LineCallout` (mẫu của brand — xem `brand-kit/<b>/do-hoa-dong/_preview-ke-line.jpg`, `asset` từ `va fx-list`) |
+| "icon Claude / Facebook / TikTok / Google Drive…", "hiện logo công cụ" | `BrandIcon` (name: claude, facebook, meta, tiktok, googledrive, googlesheets, instagram, youtube; nảy vào, nhún và lắc nhẹ; `delay` để các icon vào lần lượt) |
+| "khoanh vào chỗ này", "khung hồng chỉ vào danh sách lệnh" | `MarkBox` (x, y, w, h 0–1 theo khung hình; viền phát sáng nhấp nháy) |
+| "tiêu đề bước 1", "tên cảnh phía trên màn hình" | `SectionTitle` (big + sub; chữ nghiêng đậm, hiện kiểu glitch) |
+| "emoji ✅ khi chốt ý", "sao pixel", "sticker nhỏ ở góc" | `Sticker` (kind emoji/pixel) |
 
 ★ = **lớp video**: biến đổi chính video người nói (không phải lớp phủ), nên bị B-roll toàn màn hình che và nằm trong
 `video.mp4` khi xuất CapCut. Với 1 video talking-head, chuyển cảnh nên đặt **ngay chỗ nối 2 đoạn** (chỗ đã cắt) hoặc lúc
@@ -84,7 +88,8 @@ Plugin KHÔNG kèm file âm thanh: lấy từ Drive `02 Video/01 Source thô/03 
 (`va drive import sfx …`). File tổng hợp nhiều tiếng (1 video/1 file chứa cả chục tiếng) → `va sfx-split <file> --brand <b> --dry`
 xem các đoạn, rồi chạy lại với `--names a,b,…` (tách theo khoảng lặng) hoặc `--cuts "<giây bắt đầu từng tiếng>"` khi các tiếng nối
 sát nhau (lấy mốc từ lúc nhãn chữ trên màn hình đổi — chụp khung để đọc tên). Đoạn có giọng người nói đè lên thì bỏ, đừng cắt.
-Gợi ý gán cho loại mới: chuyển cảnh → whoosh, IrisWipe/SplitScreen → pop, LineCallout/LightLeak → ting/ding, Spotlight → suspense.
+Gợi ý gán cho loại mới: chuyển cảnh → whoosh, IrisWipe/SplitScreen → pop, LineCallout/LightLeak → ting/ding, Spotlight → suspense, `SectionTitle`/`Sticker`/`BrandIcon` → pop.
+**Nên để tiếng hiệu ứng thưa** (vài điểm mỗi video, lúc thẻ/bước mới hiện ra và một tiếng kết) và **kiểm tra file sạch** trước khi dùng: chép lời file ngắn bằng whisper để chắc không có giọng nói (đã gặp một file "woosh" chứa lời nói). Không gán tiếng nào mà brand đã bỏ: đặt loại đồ hoạ đó thành `null` trong `sfx.map`.
 `va gfx-check` cảnh báo "thiếu file tiếng" → tiếng đó bị bỏ, video vẫn dựng được.
 
 | Người dùng nói | Sửa |

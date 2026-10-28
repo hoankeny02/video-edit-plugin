@@ -2,6 +2,7 @@ import {Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Brand, Graphic, Timeline} from '../types';
 import {LineCallout, ZoomText} from './Assets';
 import {BulletList, Compare, CounterNumber} from './Data';
+import {BrandIcon, MarkBox, SectionTitle, Sticker} from './Extras';
 import {isVideoFx, withDefaults} from './defaults';
 import {Arrow, CTA, Flash, ProgressBar} from './Misc';
 import {SplitScreen, Spotlight} from './Stage';
@@ -23,6 +24,10 @@ const REGISTRY: Record<string, React.FC<GfxProps & {uid?: string}>> = {
 	Compare,
 	Flash,
 	LineCallout,
+	BrandIcon,
+	MarkBox,
+	SectionTitle,
+	Sticker,
 	ZoomPunch: ZoomText, // chữ khoá (nếu có); phần phóng video nằm trong VideoTrack
 };
 
