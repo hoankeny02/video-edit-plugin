@@ -62,7 +62,7 @@
   },
   "_huong_dan": {
     "file": "Mọi đường dẫn file trong brand.json tính từ thư mục brand này, ví dụ logo/logo.png.",
-    "handle": "Tên kênh hiển thị ở CTA và carousel, ví dụ @runbylinh.",
+    "handle": "Tên kênh hiển thị ở CTA và carousel, ví dụ @tenkenh.",
     "colors": "Mã #RRGGBB. primary = màu chủ đạo, secondary = màu nền tối (slide hook), highlight = màu nhấn.",
     "font.file": "null = Be Vietnam Pro có sẵn. Font khác: chép .ttf/.otf vào fonts/ rồi ghi 'fonts/ten.ttf' và đổi family. PHẢI có dấu tiếng Việt.",
     "captions.style": "highlight-box | highlight-color | karaoke | plain",
