@@ -36,3 +36,8 @@
 - `music/sfx/` — tiếng hiệu ứng (whoosh, pop, tick, ding…) có quyền sử dụng; bật bằng `brand.json > sfx`
 - `broll/` — thư viện cảnh quay dùng chung mọi video (sản phẩm, văn phòng, khách hàng…)
 - `style-refs/` — video mẫu để học phong cách
+
+## 7. Lưu ý về tiếng hiệu ứng
+- Chỉ đưa vào `music/sfx/` những file đã **nghe và kiểm chứng sạch** (không có giọng nói). Có thể chép lời file ngắn bằng whisper để chắc. Ví dụ đã gặp: một file tên `woosh.mp3` chứa giọng "Ôi dai ôi".
+- Tiếng hiệu ứng nên **thưa** (vài điểm mỗi video: lúc thẻ/bước mới hiện ra, và một tiếng kết), không phủ nhạc nền liên tục. Tham khảo `docs/phong-cach-edit-tham-khao.md`.
+- Nếu brand đã chốt bỏ một tiếng nào, đặt các hiệu ứng dùng tiếng đó trong `brand.json > sfx.map` thành `null`.
