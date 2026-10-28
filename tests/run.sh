@@ -95,7 +95,7 @@ N=$("$PY" -c "import json;t=open('$T/push.txt').read();print(len(json.loads(t[:t
 ob "assert ops==[]" && ok "push --xong dọn hàng đợi" || bad "hàng đợi chưa dọn"
 
 echo "■ Drive → Sheet"
-"$VA" drive setup --url "https://drive.google.com/drive/folders/1XMHnG7nFoIhADFfuTYdwApDiVGRWmsNn" --ids '{"final":"FINAL1234567890","footage":"FOOT1234567890","broll":"BROLL1234567890"}' >/dev/null
+"$VA" drive setup --url "https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdefg" --ids '{"final":"FINAL1234567890","footage":"FOOT1234567890","broll":"BROLL1234567890"}' >/dev/null
 echo '{"files":[{"title":"lop-hoc.mp4","fileSize":"10","id":"DRV1","mimeType":"video/mp4"},{"title":"van-phong.mp4","fileSize":"20","id":"DRV2","mimeType":"video/mp4"}]}' > "$T/list.json"
 "$VA" drive compare broll --file "$T/list.json" --brand demo >/dev/null
 ob "

@@ -1,6 +1,6 @@
 {
   "name": "rbl-tools",
-  "owner": {"name": "Run By Linh", "email": "linhtran@runbylinh.com"},
+  "owner": {"name": "Run By Linh"},
   "metadata": {"description": "Công cụ AI của Run By Linh cho học viên và đội nội bộ"},
   "plugins": [
     {

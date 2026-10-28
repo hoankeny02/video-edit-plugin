@@ -23,7 +23,7 @@ Agent chỉ ghi **ô nó đổi**, không ghi đè cả dòng — cột Ghi chú
 
 ## A. Nối Sheet (1 lần mỗi studio)
 - **Bộ mẫu đã có Sheet** (Media Assets/02 Video › "<BRAND> | Hệ thống Dựng video"): `va sheet connect --url <link>` → mục B.
-  Sheet RBL: https://docs.google.com/spreadsheets/d/1amjoIJaM8CTpLSxpIY9jzQNraoUrHLyUCOhqqUIrD9k/edit
+  Link Sheet có dạng `https://docs.google.com/spreadsheets/d/<ID>/edit` (do chủ studio cấp).
 - **Chưa có:** connector Drive `create_file` (title "<BRAND> | Hệ thống Dựng video", mimeType
   `application/vnd.google-apps.spreadsheet`, parentId = thư mục 02 Video) → `va sheet connect --url <viewUrl>` →
   `va sheet init-plan` → `update_spreadsheet` với `requests` trong `.tracker/init-plan.json`, rồi lần lượt `update_values`.

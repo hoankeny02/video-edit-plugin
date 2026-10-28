@@ -1,4 +1,4 @@
-# Phong cách edit tổng hợp (3 clip @hongfphuongw)
+# Phong cách edit tổng hợp (3 clip TikTok mẫu)
 
 Nguồn phân tích: `Download.mp4` (vlog, 67s), `Download (1).mp4` (Claude giúp edit video, 101s), `Download (2).mp4` (edit video bằng Claude Code, 69s). Cả ba là video dọc 576×1024, 30fps, đăng TikTok.
 Phân tích bằng khung hình, mốc cắt cảnh, chép lời và phổ âm thanh. Phần tiếng chỉ nghe qua phân tích, không nghe trực tiếp.
@@ -64,7 +64,7 @@ Luân phiên 4 kiểu, đổi mỗi 3–6 giây (có 11–14 lần cắt mỗi p
 - **Clip 1:** **sôi động nhất**, nhiều ảnh nổi nghiêng và thẻ trắng, linh vật, kể lợi ích dày (freelancer, CINEMATIC, carousel, miễn phí).
 - **Clip 2:** hướng dẫn từng bước rõ ràng, nhãn thuốc có số bước, ít chữ vàng hơn, có linh vật ở hook và CTA.
 
-## 10. Cách áp dụng cho Run by Linh (giữ palette hồng–tím, học cơ chế)
+## 10. Cách áp dụng cho thương hiệu của bạn (giữ palette riêng, học cơ chế)
 1. **Hook 3 tầng:** dòng nhỏ + một chữ nghiêng có chân + dòng chốt, màu gradient hồng hoặc cam.
 2. **Phụ đề 2 tầng** (hoặc dòng đơn): chữ nghiêng có chân cho từ nhấn, giữ một từ khoá mỗi dòng.
 3. **Khung nền sáng ấm** (thay cho nền đen) cho các bước, mỗi bước một **nhãn pill pastel** có số.
