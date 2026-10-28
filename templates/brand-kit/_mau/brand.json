@@ -47,7 +47,10 @@
       "FilmBurn": "whoosh.mp3",
       "IrisWipe": "pop.mp3",
       "SplitScreen": "pop.mp3",
-      "LineCallout": "ding.mp3"
+      "LineCallout": "ding.mp3",
+      "SectionTitle": "pop.mp3",
+      "Sticker": "pop.mp3",
+      "BrandIcon": "pop.mp3"
     }
   },
   "zoom": {

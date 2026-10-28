@@ -860,5 +860,179 @@
       "text": "Claude dựng\nvideo",
       "subtext": "chỉ 1 câu lệnh"
     }
+  },
+  "BrandIcon": {
+    "mo_ta": "Icon thương hiệu (Claude, Facebook, Meta, TikTok, Google Drive, Google Sheets, Instagram, YouTube) trong huy hiệu tròn trắng, nảy vào rồi nhún và lắc nhẹ. Dùng khi người nói nhắc tới nền tảng/công cụ đó.",
+    "vi_du_mo_ta": [
+      "hiện icon Claude ở góc",
+      "icon TikTok và Facebook khi nói tới fanpage"
+    ],
+    "duration": 2.5,
+    "hideCaptions": false,
+    "props": {
+      "name": {
+        "type": "enum",
+        "values": [
+          "claude",
+          "facebook",
+          "meta",
+          "tiktok",
+          "googledrive",
+          "googlesheets",
+          "instagram",
+          "youtube"
+        ],
+        "default": "claude"
+      },
+      "x": {
+        "type": "number",
+        "default": 0.85,
+        "mo_ta": "Vị trí ngang 0–1."
+      },
+      "y": {
+        "type": "number",
+        "default": 0.12
+      },
+      "size": {
+        "type": "number",
+        "default": 110
+      },
+      "delay": {
+        "type": "number",
+        "default": 0,
+        "mo_ta": "Trễ (giây) để các icon vào lần lượt."
+      }
+    },
+    "vi_du_props": {
+      "name": "claude",
+      "x": 0.85,
+      "y": 0.12
+    }
+  },
+  "MarkBox": {
+    "mo_ta": "Khung viền phát sáng nhấp nháy chỉ vào chỗ cần xem trên màn hình/B-roll (toạ độ 0–1 theo khung hình).",
+    "vi_du_mo_ta": [
+      "khoanh vào danh sách lệnh",
+      "khung hồng quanh mục Giới hạn"
+    ],
+    "duration": 3.0,
+    "hideCaptions": false,
+    "props": {
+      "x": {
+        "type": "number",
+        "default": 0.1,
+        "mo_ta": "Góc trái, 0–1."
+      },
+      "y": {
+        "type": "number",
+        "default": 0.5
+      },
+      "w": {
+        "type": "number",
+        "default": 0.5
+      },
+      "h": {
+        "type": "number",
+        "default": 0.2
+      },
+      "color": {
+        "type": "enum",
+        "values": [
+          "primary",
+          "highlight",
+          "dark",
+          "white"
+        ],
+        "default": "highlight"
+      },
+      "thickness": {
+        "type": "number",
+        "default": 6
+      },
+      "radius": {
+        "type": "number",
+        "default": 18
+      }
+    },
+    "vi_du_props": {
+      "x": 0.2,
+      "y": 0.5,
+      "w": 0.6,
+      "h": 0.2
+    }
+  },
+  "SectionTitle": {
+    "mo_ta": "Tiêu đề cho từng cảnh minh hoạ (ví dụ 'BƯỚC 1' + dòng phụ): chữ nghiêng đậm, hiện kiểu glitch lệch màu rồi ổn định.",
+    "vi_du_mo_ta": [
+      "tiêu đề Bước 1 phía trên màn hình",
+      "tên mục kèm dòng phụ"
+    ],
+    "duration": 3.0,
+    "hideCaptions": false,
+    "props": {
+      "big": {
+        "type": "string",
+        "required": true
+      },
+      "sub": {
+        "type": "string",
+        "default": ""
+      },
+      "y": {
+        "type": "number",
+        "default": 0.11
+      },
+      "size": {
+        "type": "number",
+        "default": 112
+      }
+    },
+    "vi_du_props": {
+      "big": "BƯỚC 1",
+      "sub": "Gõ / để gọi agent"
+    }
+  },
+  "Sticker": {
+    "mo_ta": "Sticker emoji hoặc sao pixel nảy vào, lắc nhẹ — điểm nhấn nhỏ ở góc.",
+    "vi_du_mo_ta": [
+      "emoji ✅ khi chốt ý",
+      "sao pixel ở đoạn mở"
+    ],
+    "duration": 2.5,
+    "hideCaptions": false,
+    "props": {
+      "kind": {
+        "type": "enum",
+        "values": [
+          "emoji",
+          "pixel"
+        ],
+        "default": "emoji"
+      },
+      "emoji": {
+        "type": "string",
+        "default": "✅"
+      },
+      "x": {
+        "type": "number",
+        "default": 0.85
+      },
+      "y": {
+        "type": "number",
+        "default": 0.25
+      },
+      "size": {
+        "type": "number",
+        "default": 120
+      },
+      "rotate": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "vi_du_props": {
+      "kind": "emoji",
+      "emoji": "✅"
+    }
   }
 }
