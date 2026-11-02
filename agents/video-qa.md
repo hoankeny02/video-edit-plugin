@@ -17,6 +17,11 @@ Chạy trong thư mục studio (có file `.video-studio`).
 2. `projects/<ten>/input/script.*` (nếu có), `work/cut-plan.md`, `work/broll-map.md`, `work/graphics.md`.
 3. `work/timeline.json`: `captions.pages` (chữ phụ đề), `graphics` (props chữ đồ hoạ), `duration`.
 
+## Dự án promo (skill `promo`, thư mục `promo/<ten>/`)
+Không có `project.json`/timeline của va. Đọc brief người gọi gửi + `brand-kit/<brand>/brand.md`, chép chữ trên màn hình từ
+mã nguồn Remotion (`src/**/*.tsx`), trích khung bằng `ffmpeg -ss <giây> -i <file.mp4> -frames:v 1 <ảnh>.png` rồi soát
+như mục dưới (bỏ phần phụ đề/cut-plan/B-roll).
+
 ## Kiểm tra
 - **Chính tả & nghe nhầm**: đọc toàn bộ chữ phụ đề + chữ đồ hoạ; so với kịch bản. Tên riêng, thương hiệu, số, tiếng Anh.
 - **Quy tắc brand**: viết hoa, số/chữ, từ cấm, xưng hô, CTA đúng brand.md; màu/handle đúng brand.json.
