@@ -79,6 +79,7 @@ Làm dở? Gõ lại lệnh với tên video → agent làm tiếp đúng chỗ.
 | "làm carousel 8 slide, CTA là lưu bài" | carousel 1080×1350 |
 | "video X đang tới đâu?", "có những dự án nào?" | báo tiến độ |
 | "kiểm tra máy giúp mình" | kiểm tra cài đặt |
+| "làm video giới thiệu website/app này", "video ra mắt tính năng" | video promo từ ảnh chụp sản phẩm (skill `promo`, cần cài thêm video-shotcraft — agent hỏi trước) |
 
 ---
 
