@@ -1,0 +1,34 @@
+node_modules/
+out/qa/
+template/out/
+# Ảnh bìa mạng xã hội và tài nguyên cục bộ khác, không đưa vào gói cài skill
+assets/images/
+# Mp4 mẫu lưu ở release gallery-media, không vào git (poster nhỏ vẫn trong git);
+# xem trước cục bộ dùng gallery/fetch-media.sh để kéo về
+gallery/media/*.mp4
+# Media và danh sách người dùng gửi cho Showcase lưu ở release showcase-media, không vào git
+gallery/showcase-media/
+gallery/api/showcase.json
+.DS_Store
+.synapse/
+__pycache__/
+CLAUDE.md
+AGENT.md
+PRODUCT.md
+/shots/
+
+# motion-lab: nghiên cứu/render cục bộ (chuyển động đã chuyển thành thẻ cảnh quay chính thức, thư mục này không vào repo)
+/motion-lab/
+.playwright-mcp/
+
+# Đối chiếu trước/sau khi chỉnh cảnh quay (video/sản phẩm đóng gói sinh cục bộ, không vào repo)
+/shot-polish/before/
+/shot-polish/after/
+/shot-polish/bundle-*/
+/shot-polish/*.log
+/shot-polish/index.html
+/shot-polish/final.html
+/shot-polish/final-review.json
+/shot-polish/after-v1/
+/shot-polish/final/
+/shot-polish/_work/

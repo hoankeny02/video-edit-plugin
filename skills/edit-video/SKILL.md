@@ -64,5 +64,5 @@ Góp ý cần sửa → `va sheet recap <ten> --buoc Sửa --gop-y "…" --trang
 - Lệnh lâu (transcribe, render, export) chạy nền; báo tiến độ 1 câu.
 - Cuối mỗi bước: 1–2 câu đã làm gì / người dùng cần xem gì. Kết thúc: `va status <ten>` + đường dẫn file đầu ra
   (+ link thư mục Drive Final nếu đã bàn giao — chỉ khi `va drive link` báo ✅).
-- **Không có video thô**, chỉ có website/app cần làm video giới thiệu → skill **promo** (qua video-shotcraft).
+- **Không có video thô**, chỉ có website/app cần làm video giới thiệu → skill **promo** (bộ shotcraft đi kèm plugin).
 - Chạy lẻ ("chỉ cắt vấp", "làm lại carousel") → gọi thẳng skill con.

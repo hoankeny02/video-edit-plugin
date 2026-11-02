@@ -1,0 +1,9 @@
+video-shotcraft (bản chỉnh sửa của Run By Linh)
+
+Dựa trên dự án video-shotcraft của Wei Yihao, phát hành theo giấy phép Apache License 2.0 (xem LICENSE).
+
+Run By Linh đã sửa đổi từ bản gốc (commit 1266a3e):
+- Bỏ thương hiệu, logo, kênh mạng xã hội và nhà tài trợ của tác giả gốc; thay brand trong demo bằng brand mẫu trung tính.
+- Bỏ các phần dành riêng cho thị trường Trung Quốc và công cụ nội bộ của tác giả (gallery, shot-polish, xuất JianYing,
+  tự đăng mạng xã hội, bản dịch Trung/Nhật/Nga, demo cũ _legacy, CI).
+- Dịch tài liệu, thẻ cảnh quay và chữ hiển thị trên demo sang tiếng Việt.
