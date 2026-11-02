@@ -1034,5 +1034,195 @@
       "kind": "emoji",
       "emoji": "✅"
     }
+  },
+  "PillStack": {
+    "mo_ta": "Nhãn bo tròn hiện lần lượt ĐÚNG LÚC nói từ đó và cộng dồn thành danh sách cạnh người nói (liệt kê ý mà vẫn giữ mặt trên khung). Neo word_from vào từ của nhãn đầu; 'at' = giây lệch của từng nhãn.",
+    "vi_du_mo_ta": [
+      "liệt kê nghiên cứu, lên ý tưởng, lập kế hoạch thành nhãn cộng dồn",
+      "pill hiện theo từng từ bên trái"
+    ],
+    "duration": 4.0,
+    "hideCaptions": false,
+    "props": {
+      "items": {
+        "type": "string[]",
+        "required": true
+      },
+      "at": {
+        "type": "number[]",
+        "default": [],
+        "mo_ta": "Giây (tính từ đầu đồ hoạ) mỗi nhãn hiện; bỏ trống = cách đều theo stagger."
+      },
+      "stagger": {
+        "type": "number",
+        "default": 0.6
+      },
+      "colors": {
+        "type": "string[]",
+        "default": [
+          "cyan"
+        ],
+        "mo_ta": "Khoá màu brand xoay vòng cho từng nhãn (cyan, primary, white, highlight…)."
+      },
+      "x": {
+        "type": "number",
+        "default": 0.06,
+        "mo_ta": "Mép neo 0–1 (align=right thì là mép phải)."
+      },
+      "y": {
+        "type": "number",
+        "default": 0.2,
+        "mo_ta": "Mép trên của chồng nhãn 0–1."
+      },
+      "align": {
+        "type": "enum",
+        "values": [
+          "left",
+          "right",
+          "center"
+        ],
+        "default": "left"
+      },
+      "size": {
+        "type": "number",
+        "default": 46
+      }
+    },
+    "vi_du_props": {
+      "items": [
+        "nghiên cứu",
+        "lên ý tưởng",
+        "lập kế hoạch"
+      ],
+      "colors": [
+        "cyan",
+        "primary",
+        "white"
+      ]
+    }
+  },
+  "BigStat": {
+    "mo_ta": "Chữ/số to viền trắng dày đặt cạnh người nói (5 năm, +1.000 học viên…), kèm nhãn phụ bo tròn bên dưới. Phụ đề vẫn chạy.",
+    "vi_du_mo_ta": [
+      "số 5 năm to bên trái kèm nhãn nhỏ",
+      "+1000 học viên"
+    ],
+    "duration": 3.0,
+    "hideCaptions": false,
+    "props": {
+      "text": {
+        "type": "string",
+        "required": true
+      },
+      "sub": {
+        "type": "string",
+        "default": ""
+      },
+      "color": {
+        "type": "string",
+        "default": "secondary",
+        "mo_ta": "Màu chữ to (khoá brand.colors)."
+      },
+      "subColor": {
+        "type": "string",
+        "default": "highlight"
+      },
+      "x": {
+        "type": "number",
+        "default": 0.06
+      },
+      "y": {
+        "type": "number",
+        "default": 0.3
+      },
+      "align": {
+        "type": "enum",
+        "values": [
+          "left",
+          "right",
+          "center"
+        ],
+        "default": "left"
+      },
+      "size": {
+        "type": "number",
+        "default": 140
+      },
+      "stroke": {
+        "type": "number",
+        "default": 14
+      }
+    },
+    "vi_du_props": {
+      "text": "5 năm",
+      "sub": "social media marketing"
+    }
+  },
+  "BrandBoard": {
+    "mo_ta": "Màn nền phẳng màu brand phủ toàn khung: tiêu đề + ảnh/ảnh chụp màn hình (file trong dự án) trong khung trắng bo góc, hiện lần lượt (đếm module, vai trò, bằng chứng).",
+    "vi_du_mo_ta": [
+      "nền tím với 3 ảnh vai trò hiện dần",
+      "lưới thumbnail 8 module hiện 3 → 6 → 8"
+    ],
+    "duration": 4.0,
+    "hideCaptions": true,
+    "props": {
+      "title": {
+        "type": "string",
+        "default": ""
+      },
+      "titleColor": {
+        "type": "string",
+        "default": "secondary"
+      },
+      "titleSize": {
+        "type": "number",
+        "default": 84
+      },
+      "titleY": {
+        "type": "number",
+        "default": 0.1
+      },
+      "images": {
+        "type": "object[]",
+        "required": true,
+        "mo_ta": "[{file: 'input/broll/a.png', label?: 'Content creator'}] — đường dẫn trong dự án."
+      },
+      "at": {
+        "type": "number[]",
+        "default": []
+      },
+      "stagger": {
+        "type": "number",
+        "default": 0.5
+      },
+      "cols": {
+        "type": "number",
+        "default": 0,
+        "mo_ta": "0 = tự chọn theo số ảnh."
+      },
+      "ratio": {
+        "type": "number",
+        "default": 1.25,
+        "mo_ta": "Cao/rộng của ảnh."
+      },
+      "y": {
+        "type": "number",
+        "default": 0.52,
+        "mo_ta": "Tâm khối ảnh khi KHÔNG có tiêu đề; có tiêu đề thì ảnh xếp ngay dưới tiêu đề."
+      },
+      "background": {
+        "type": "string",
+        "default": "primary"
+      },
+      "radius": {
+        "type": "number",
+        "default": 24
+      }
+    },
+    "vi_du_props": {
+      "title": "3 vai trò",
+      "images": []
+    }
   }
 }

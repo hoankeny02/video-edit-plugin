@@ -11,7 +11,7 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 `${CLAUDE_PLUGIN_ROOT}/engine/remotion/src/graphics/catalog.json`. Ảnh xem trước mọi mẫu: `brand-kit/<brand>/graphics-gallery.png`
 (tạo lại bằng `va gfx-gallery --brand <brand>` sau khi đổi brand — gửi ảnh này khi người dùng hỏi "có những kiểu nào").
 
-## Thư viện (25 component)
+## Thư viện (28 component)
 
 | Người dùng nói kiểu… | type |
 |---|---|
@@ -41,6 +41,9 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 | "khoanh vào chỗ này", "khung hồng chỉ vào danh sách lệnh" | `MarkBox` (x, y, w, h 0–1 theo khung hình; viền phát sáng nhấp nháy) |
 | "tiêu đề bước 1", "tên cảnh phía trên màn hình" | `SectionTitle` (big + sub; chữ nghiêng đậm, hiện kiểu glitch) |
 | "emoji ✅ khi chốt ý", "sao pixel", "sticker nhỏ ở góc" | `Sticker` (kind emoji/pixel) |
+| "nhãn hiện theo từng từ rồi cộng dồn", "liệt kê mà vẫn thấy mặt", "pill cạnh người nói" | `PillStack` (items; `at` = giây lệch từng nhãn tính từ word_from — lấy từ thời điểm nói từ đó; colors xoay vòng; x/y/align) |
+| "số 5 năm to bên trái kèm nhãn nhỏ", "+1000 học viên cạnh mặt" | `BigStat` (text + sub; viền trắng dày; phụ đề vẫn chạy; xen kẽ trái/phải) |
+| "màn nền tím với ảnh hiện dần", "lưới thumbnail module", "3 ảnh vai trò trên nền brand" | `BrandBoard` (title + images[{file: 'input/…', label}]; nền phẳng màu brand, ảnh khung trắng hiện lần lượt) |
 
 ★ = **lớp video**: biến đổi chính video người nói (không phải lớp phủ), nên bị B-roll toàn màn hình che và nằm trong
 `video.mp4` khi xuất CapCut. Với 1 video talking-head, chuyển cảnh nên đặt **ngay chỗ nối 2 đoạn** (chỗ đã cắt) hoặc lúc

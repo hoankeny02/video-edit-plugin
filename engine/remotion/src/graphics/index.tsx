@@ -5,6 +5,7 @@ import {BulletList, Compare, CounterNumber} from './Data';
 import {BrandIcon, MarkBox, SectionTitle, Sticker} from './Extras';
 import {isVideoFx, withDefaults} from './defaults';
 import {Arrow, CTA, Flash, ProgressBar} from './Misc';
+import {BigStat, BrandBoard, PillStack} from './Pills';
 import {SplitScreen, Spotlight} from './Stage';
 import {KeywordBadge, LowerThird, QuoteCard, TitlePop} from './Text';
 import {FilmBurn, GlitchCut, IrisWipe, LightLeak, PixelDissolve, WhipPan} from './Transitions';
@@ -28,6 +29,9 @@ const REGISTRY: Record<string, React.FC<GfxProps & {uid?: string}>> = {
 	MarkBox,
 	SectionTitle,
 	Sticker,
+	PillStack,
+	BigStat,
+	BrandBoard,
 	ZoomPunch: ZoomText, // chữ khoá (nếu có); phần phóng video nằm trong VideoTrack
 };
 
