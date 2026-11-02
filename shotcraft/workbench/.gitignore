@@ -1,0 +1,28 @@
+node_modules/
+dist/
+*.tsbuildinfo
+exports/
+.render-public/
+.dev.pid
+.dev.log
+
+# Sinh theo liên kết trên máy này (scripts/gen-index.mjs: prepare / predev / prebuild / prestudio đều chạy)
+src/cards/demo-index.ts
+src/cards/legacy-index.ts
+src/cards/demoMeta.ts
+src/mediaManifest.ts
+src/projMeta.ts
+
+# Symlink cục bộ của máy: trỏ tới src/ của dự án video thành phẩm bên ngoài (đường dẫn tuyệt đối, không đưa vào repo).
+# Cách liên kết xem README mục "Nối dự án video thành phẩm"; chưa liên kết thì tự dùng proj-stub (hạ chuẩn).
+proj
+
+# public/ đều do scripts/open.mjs / gen-index.mjs sinh theo liên kết trên máy này
+public/*
+!public/.gitkeep
+
+# Sản phẩm so sánh từng khung giữa bản nhập và bản gốc (scripts/parity.mjs)
+.parity/
+
+# Điểm vào tạm của lần tự kiểm một thẻ bằng scripts/check-demo.mjs
+.check/
