@@ -95,7 +95,8 @@ def prepare(p):
         shutil.rmtree(pub)
     bdir = Path(brand["_dir"])
     need = [tl["source"]["file"]] + [b["file"] for b in tl["broll"]] + [f"brand/{f}" for f in brand_files + fx_files] + \
-        [e["file"] for e in tl["sfx_events"]]
+        [e["file"] for e in tl["sfx_events"]] + \
+        [im["file"] for g in tl["graphics"] for im in (g.get("props") or {}).get("images", [])]
     for rel in dict.fromkeys(need):
         top, rest = rel.split("/", 1)
         src = (p.input if top == "input" else bdir) / rest
