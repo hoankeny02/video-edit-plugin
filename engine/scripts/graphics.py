@@ -256,7 +256,8 @@ def cmd_gallery(brand_name):
         link_or_copy(Path(brand["_dir"]) / f, pub / "brand" / f)
     from fx_assets import resolve_assets
     frames = {"Flash": 20, "ProgressBar": 45, "WhipPan": 38, "GlitchCut": 30, "LightLeak": 34, "IrisWipe": 62,
-              "PixelDissolve": 40, "FilmBurn": 45, "LineCallout": 58}
+              "PixelDissolve": 40, "FilmBurn": 45, "LineCallout": 58,
+              "PolyBurst": 30, "EyeBlink": 42, "FilmRoll": 30, "HandSlide": 35, "SwirlSpin": 36, "SlashWipe": 30}
     out_dir = Path(brand["_dir"]) / "graphics-gallery"
     out_dir.mkdir(exist_ok=True)
     shots = []
