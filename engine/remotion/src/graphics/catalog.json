@@ -711,6 +711,232 @@
     },
     "vi_du_props": {}
   },
+  "PolyBurst": {
+    "layer": "video",
+    "mo_ta": "Chuyển cảnh BUNG ĐA GIÁC (CapCut \"Bung đa giác\"): mảnh đa giác méo bung từ giữa ra, xoay nhẹ, viền trắng như giấy, phủ kín sang cảnh sau. Đặt NGAY CHỖ NỐI 2 đoạn (điểm cắt ở giữa hiệu ứng); thuộc lớp video. Kiểu CapCut (bộ 7 chuyển cảnh).",
+    "vi_du_mo_ta": [
+      "bung đa giác",
+      "mảnh giấy bung ra chuyển cảnh"
+    ],
+    "duration": 0.6,
+    "hideCaptions": true,
+    "props": {
+      "sides": {
+        "type": "number",
+        "default": 9,
+        "mo_ta": "Số cạnh đa giác (5–14)."
+      },
+      "spin": {
+        "type": "number",
+        "default": 40,
+        "mo_ta": "Xoay thêm bao nhiêu độ trong lúc bung."
+      },
+      "edge": {
+        "type": "string",
+        "default": "white",
+        "mo_ta": "Màu viền (tên màu brand hoặc mã)."
+      },
+      "border": {
+        "type": "number",
+        "default": 14,
+        "mo_ta": "Độ dày viền lúc đầu (px), mỏng dần."
+      },
+      "punch": {
+        "type": "number",
+        "default": 0.3,
+        "mo_ta": "Sau điểm cắt phóng thêm bao nhiêu (0.3 = 30%) như cắt sang cảnh cận; 0 = không phóng."
+      },
+      "punchHold": {
+        "type": "number",
+        "default": 3,
+        "mo_ta": "Giữ cảnh cận bao nhiêu giây rồi trả về khung cũ."
+      }
+    },
+    "vi_du_props": {}
+  },
+  "EyeBlink": {
+    "layer": "video",
+    "mo_ta": "Chuyển cảnh CHỚP MẮT (CapCut \"Chớp mắt\"): hai mí cong khép từ trên xuống và dưới lên, nhắm ở điểm cắt rồi mở ra cảnh sau. Dùng được cả khi 2 đoạn cùng khung. Đặt NGAY CHỖ NỐI 2 đoạn (điểm cắt ở giữa hiệu ứng); thuộc lớp video. Kiểu CapCut (bộ 7 chuyển cảnh).",
+    "vi_du_mo_ta": [
+      "chớp mắt chuyển cảnh",
+      "nhắm mắt mở ra cảnh mới"
+    ],
+    "duration": 0.5,
+    "hideCaptions": true,
+    "props": {
+      "color": {
+        "type": "string",
+        "default": "#000000",
+        "mo_ta": "Màu mí (mặc định đen)."
+      },
+      "soft": {
+        "type": "number",
+        "default": 10,
+        "mo_ta": "Độ nhoè mép mí (px)."
+      },
+      "punch": {
+        "type": "number",
+        "default": 0.3,
+        "mo_ta": "Sau điểm cắt phóng thêm bao nhiêu (0.3 = 30%) như cắt sang cảnh cận; 0 = không phóng."
+      },
+      "punchHold": {
+        "type": "number",
+        "default": 3,
+        "mo_ta": "Giữ cảnh cận bao nhiêu giây rồi trả về khung cũ."
+      }
+    },
+    "vi_du_props": {}
+  },
+  "FilmRoll": {
+    "layer": "video",
+    "mo_ta": "Chuyển cảnh CUỘN PHIM (CapCut \"Lấy nét cuộn phim\"): khung thu nhỏ, hiện 2 dải lỗ phim hai bên, cảnh trước cuộn lên, cảnh sau chạy theo như cuộn phim, nhoè dọc khi chạy nhanh. Đặt NGAY CHỖ NỐI 2 đoạn (điểm cắt ở giữa hiệu ứng); thuộc lớp video. Kiểu CapCut (bộ 7 chuyển cảnh).",
+    "vi_du_mo_ta": [
+      "cuộn phim chuyển cảnh",
+      "kéo như cuộn phim 35mm"
+    ],
+    "duration": 0.8,
+    "hideCaptions": true,
+    "props": {
+      "holes": {
+        "type": "string",
+        "default": "#FFFFFF",
+        "mo_ta": "Màu lỗ phim."
+      },
+      "blur": {
+        "type": "number",
+        "default": 40,
+        "mo_ta": "Độ nhoè dọc lớn nhất (px)."
+      },
+      "punch": {
+        "type": "number",
+        "default": 0.3,
+        "mo_ta": "Sau điểm cắt phóng thêm bao nhiêu (0.3 = 30%) như cắt sang cảnh cận; 0 = không phóng."
+      },
+      "punchHold": {
+        "type": "number",
+        "default": 3,
+        "mo_ta": "Giữ cảnh cận bao nhiêu giây rồi trả về khung cũ."
+      }
+    },
+    "vi_du_props": {}
+  },
+  "HandSlide": {
+    "layer": "video",
+    "mo_ta": "Chuyển cảnh KÉO TRƯỢT (CapCut \"Kéo trượt\"): bàn tay găng trắng kéo cảnh sau từ cạnh màn hình vào, phủ dần lên cảnh trước. Đặt NGAY CHỖ NỐI 2 đoạn (điểm cắt ở giữa hiệu ứng); thuộc lớp video. Kiểu CapCut (bộ 7 chuyển cảnh).",
+    "vi_du_mo_ta": [
+      "bàn tay kéo cảnh mới vào",
+      "kéo trượt chuyển cảnh"
+    ],
+    "duration": 0.7,
+    "hideCaptions": true,
+    "props": {
+      "from": {
+        "type": "enum",
+        "values": [
+          "right",
+          "left"
+        ],
+        "default": "right",
+        "mo_ta": "Cảnh sau vào từ phía nào."
+      },
+      "y": {
+        "type": "number",
+        "default": 0.3,
+        "mo_ta": "Vị trí bàn tay theo chiều dọc (0–1)."
+      },
+      "hand": {
+        "type": "number",
+        "default": 320,
+        "mo_ta": "Cỡ bàn tay (px)."
+      },
+      "punch": {
+        "type": "number",
+        "default": 0.3,
+        "mo_ta": "Sau điểm cắt phóng thêm bao nhiêu (0.3 = 30%) như cắt sang cảnh cận; 0 = không phóng."
+      },
+      "punchHold": {
+        "type": "number",
+        "default": 3,
+        "mo_ta": "Giữ cảnh cận bao nhiêu giây rồi trả về khung cũ."
+      }
+    },
+    "vi_du_props": {}
+  },
+  "SwirlSpin": {
+    "layer": "video",
+    "mo_ta": "Chuyển cảnh XOÁY (CapCut \"Biến dạng xoáy\"): cảnh trước xoáy vặn + phóng to vào giữa, cảnh sau xoáy ngược ra rồi dừng. Đặt NGAY CHỖ NỐI 2 đoạn (điểm cắt ở giữa hiệu ứng); thuộc lớp video. Kiểu CapCut (bộ 7 chuyển cảnh).",
+    "vi_du_mo_ta": [
+      "xoáy chuyển cảnh",
+      "biến dạng xoáy"
+    ],
+    "duration": 0.6,
+    "hideCaptions": true,
+    "props": {
+      "turns": {
+        "type": "number",
+        "default": 180,
+        "mo_ta": "Góc xoáy lớn nhất (độ)."
+      },
+      "direction": {
+        "type": "enum",
+        "values": [
+          "right",
+          "left"
+        ],
+        "default": "right",
+        "mo_ta": "Chiều xoáy."
+      },
+      "warp": {
+        "type": "number",
+        "default": 120,
+        "mo_ta": "Độ vặn méo hình (px)."
+      },
+      "punch": {
+        "type": "number",
+        "default": 0.3,
+        "mo_ta": "Sau điểm cắt phóng thêm bao nhiêu (0.3 = 30%) như cắt sang cảnh cận; 0 = không phóng."
+      },
+      "punchHold": {
+        "type": "number",
+        "default": 3,
+        "mo_ta": "Giữ cảnh cận bao nhiêu giây rồi trả về khung cũ."
+      }
+    },
+    "vi_du_props": {}
+  },
+  "SlashWipe": {
+    "layer": "video",
+    "mo_ta": "Chuyển cảnh CẮT CHÉO (nhát chém): dải cảnh sau mở rộng từ một đường chéo, mép loé trắng. Hợp tiếng chém/kiếm. Đặt NGAY CHỖ NỐI 2 đoạn (điểm cắt ở giữa hiệu ứng); thuộc lớp video. Kiểu CapCut (bộ 7 chuyển cảnh).",
+    "vi_du_mo_ta": [
+      "cắt chéo như nhát chém",
+      "chém chéo chuyển cảnh"
+    ],
+    "duration": 0.5,
+    "hideCaptions": true,
+    "props": {
+      "angle": {
+        "type": "number",
+        "default": 62,
+        "mo_ta": "Góc nhát chém (độ, so với phương ngang)."
+      },
+      "glint": {
+        "type": "boolean",
+        "default": true,
+        "mo_ta": "Loé vệt trắng ở mép lúc đầu."
+      },
+      "punch": {
+        "type": "number",
+        "default": 0.3,
+        "mo_ta": "Sau điểm cắt phóng thêm bao nhiêu (0.3 = 30%) như cắt sang cảnh cận; 0 = không phóng."
+      },
+      "punchHold": {
+        "type": "number",
+        "default": 3,
+        "mo_ta": "Giữ cảnh cận bao nhiêu giây rồi trả về khung cũ."
+      }
+    },
+    "vi_du_props": {}
+  },
   "Spotlight": {
     "layer": "video",
     "mo_ta": "Đèn rọi: tối quanh người nói, chừa vòng sáng tròn ở mặt/người — nhấn mạnh 1 câu quan trọng. Thuộc lớp video.",

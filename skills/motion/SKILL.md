@@ -1,6 +1,6 @@
 ---
 name: motion
-description: Thêm motion graphic (chữ tiêu đề, số liệu nhảy, list, mũi tên, zoom nhấn/digital zoom, lower-third, CTA cuối video, trích dẫn, so sánh, nhãn, chuyển cảnh whip pan/glitch/light leak/iris/pixel/film burn, đèn rọi, chia khung, kẻ line chú thích, thanh tiến trình) kèm tiếng hiệu ứng (whoosh/pop/tick/ding) vào video bằng mô tả tiếng Việt. Dùng khi người dùng nói "thêm chữ to…", "cho số … nhảy lên", "zoom vào chỗ…", "thêm CTA cuối", "hiện tên tôi", "mũi tên chỉ…", "liệt kê…", "chuyển cảnh glitch/whip pan", "đèn rọi", "chia đôi màn hình", "kẻ line chú thích", "thêm/bỏ tiếng whoosh", "tiếng hiệu ứng nhỏ lại", hoặc là bước 4 của /video-edit:edit-video.
+description: Thêm motion graphic (chữ tiêu đề, số liệu nhảy, list, mũi tên, zoom nhấn/digital zoom, lower-third, CTA cuối video, trích dẫn, so sánh, nhãn, chuyển cảnh whip pan/glitch/light leak/iris/pixel/film burn/bung đa giác/chớp mắt/cuộn phim/kéo trượt/xoáy/cắt chéo, đèn rọi, chia khung, kẻ line chú thích, thanh tiến trình) kèm tiếng hiệu ứng (whoosh/pop/tick/ding) vào video bằng mô tả tiếng Việt. Dùng khi người dùng nói "thêm chữ to…", "cho số … nhảy lên", "zoom vào chỗ…", "thêm CTA cuối", "hiện tên tôi", "mũi tên chỉ…", "liệt kê…", "chuyển cảnh glitch/whip pan", "đèn rọi", "chia đôi màn hình", "kẻ line chú thích", "thêm/bỏ tiếng whoosh", "tiếng hiệu ứng nhỏ lại", hoặc là bước 4 của /video-edit:edit-video.
 allowed-tools: Bash(va:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/va:*), Read, Write, Edit
 ---
 
@@ -34,6 +34,12 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 | "vòng tròn mở ra từ mặt", "iris" | `IrisWipe` ★ (x, y = mặt; điểm cắt ở CUỐI) |
 | "vỡ pixel chuyển cảnh" | `PixelDissolve` ★ |
 | "film burn", "cháy phim / lửa chuyển cảnh" | `FilmBurn` ★ (file của brand — `asset` lấy từ `va fx-list`) |
+| "bung đa giác", "mảnh giấy bung ra" | `PolyBurst` ★ (sides, spin, edge) |
+| "chớp mắt", "nhắm mắt mở ra cảnh mới" | `EyeBlink` ★ (hợp cả khi 2 đoạn cùng khung) |
+| "cuộn phim", "lấy nét cuộn phim", "kéo như phim 35mm" | `FilmRoll` ★ |
+| "bàn tay kéo cảnh vào", "kéo trượt" | `HandSlide` ★ (from right/left, y = chỗ bàn tay) |
+| "xoáy", "biến dạng xoáy" | `SwirlSpin` ★ (turns, direction) |
+| "cắt chéo", "nhát chém" | `SlashWipe` ★ (angle) |
 | "đèn rọi vào tôi", "tối xung quanh" | `Spotlight` ★ (x, y, radius) |
 | "chia đôi màn hình trên rộng dưới cận", "chia 3 cột" | `SplitScreen` ★ (layout rows/cols/rows-cols; x, y = mặt) |
 | "kẻ line chú thích", "đường kẻ chỉ vào … kèm chữ" | `LineCallout` (mẫu của brand — xem `brand-kit/<b>/do-hoa-dong/_preview-ke-line.jpg`, `asset` từ `va fx-list`) |
@@ -91,7 +97,7 @@ Plugin KHÔNG kèm file âm thanh: lấy từ Drive `02 Video/01 Source thô/03 
 (`va drive import sfx …`). File tổng hợp nhiều tiếng (1 video/1 file chứa cả chục tiếng) → `va sfx-split <file> --brand <b> --dry`
 xem các đoạn, rồi chạy lại với `--names a,b,…` (tách theo khoảng lặng) hoặc `--cuts "<giây bắt đầu từng tiếng>"` khi các tiếng nối
 sát nhau (lấy mốc từ lúc nhãn chữ trên màn hình đổi — chụp khung để đọc tên). Đoạn có giọng người nói đè lên thì bỏ, đừng cắt.
-Gợi ý gán cho loại mới: chuyển cảnh → whoosh, IrisWipe/SplitScreen → pop, LineCallout/LightLeak → ting/ding, Spotlight → suspense, `SectionTitle`/`Sticker`/`BrandIcon` → pop.
+Gợi ý gán cho loại mới: chuyển cảnh → whoosh (bộ kiểu CapCut nên khớp tiếng với chuyển động: `PolyBurst` → tiếng giấy, `EyeBlink`/`HandSlide` → click máy ảnh, `GlitchCut` → glitch, `FilmRoll` → máy chiếu phim, `SwirlSpin` → tiếng vặn, `SlashWipe` → tiếng chém — chỉ gán khi brand đã có file và người dùng duyệt), IrisWipe/SplitScreen → pop, LineCallout/LightLeak → ting/ding, Spotlight → suspense, `SectionTitle`/`Sticker`/`BrandIcon` → pop.
 **Nên để tiếng hiệu ứng thưa** (vài điểm mỗi video, lúc thẻ/bước mới hiện ra và một tiếng kết) và **kiểm tra file sạch** trước khi dùng: chép lời file ngắn bằng whisper để chắc không có giọng nói (đã gặp một file "woosh" chứa lời nói). Không gán tiếng nào mà brand đã bỏ: đặt loại đồ hoạ đó thành `null` trong `sfx.map`.
 `va gfx-check` cảnh báo "thiếu file tiếng" → tiếng đó bị bỏ, video vẫn dựng được.
 

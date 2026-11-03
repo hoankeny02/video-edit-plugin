@@ -8,7 +8,7 @@ import {Arrow, CTA, Flash, ProgressBar} from './Misc';
 import {BigStat, BrandBoard, PillStack} from './Pills';
 import {SplitScreen, Spotlight} from './Stage';
 import {KeywordBadge, LowerThird, QuoteCard, TitlePop} from './Text';
-import {FilmBurn, GlitchCut, IrisWipe, LightLeak, PixelDissolve, WhipPan} from './Transitions';
+import {EyeBlink, FilmBurn, FilmRoll, GlitchCut, HandSlide, IrisWipe, LightLeak, PixelDissolve, PolyBurst, SlashWipe, SwirlSpin, WhipPan} from './Transitions';
 import type {GfxProps, VideoFxProps} from './shared';
 
 // Thêm component mới: viết component + khai báo trong catalog.json + đăng ký ở đây.
@@ -43,6 +43,12 @@ const VIDEO_FX: Record<string, React.FC<VideoFxProps>> = {
 	IrisWipe,
 	PixelDissolve,
 	FilmBurn,
+	PolyBurst,
+	EyeBlink,
+	FilmRoll,
+	HandSlide,
+	SwirlSpin,
+	SlashWipe,
 	Spotlight,
 	SplitScreen,
 };
