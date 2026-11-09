@@ -39,6 +39,8 @@ COMMANDS = {
     "sfx-split": ("fx_assets.py", ["split"], "cắt file tổng hợp tiếng hiệu ứng thành từng file: va sfx-split <file> --brand <b> [--names …] [--dry]"),
     "render": ("render.py", [], "dựng video [--preview] [--layer video|broll|overlay|music|sfx]"),
     "studio": ("render.py", ["--studio"], "mở Remotion Studio"),
+    "faces": ("faces.py", [], "quét khuôn mặt (vùng mặt cho editor): va faces <ten>"),
+    "editor": ("editor.py", [], "mở editor trên trình duyệt để tự chỉnh rồi render: va editor <ten>"),
     "approve": ("approve.py", [], "ghi nhận người dùng duyệt bản xem thử: va approve <ten> --nguoi <tên>"),
     "export": ("export.py", [], "xuất bộ file có lớp cho CapCut/Premiere/DaVinci"),
     "drive": ("drive.py", [], "Google Drive (02 Video): setup | status | footage | publish | link | library | compare | import"),
