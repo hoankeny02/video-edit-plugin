@@ -1886,3 +1886,53 @@ input[type='checkbox'] {
 	background: var(--accent-weak);
 	color: var(--accent);
 }
+
+/* ---------- tự động: QA + template ---------- */
+.qa-box {
+	margin-top: 10px;
+	border: 1px solid var(--border);
+	border-radius: var(--r);
+	padding: 8px;
+}
+.qa-score {
+	font-size: 12px;
+	margin-bottom: 4px;
+}
+.qa-score b {
+	font-size: 18px;
+	font-weight: 600;
+}
+.qa-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	text-align: left;
+	border: 0;
+	background: none;
+	padding: 5px 4px;
+	border-radius: 5px;
+	font-size: 12px;
+	cursor: pointer;
+}
+.qa-item:hover {
+	background: var(--hover);
+}
+.qa-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 9px;
+	background: var(--amber);
+	flex: none;
+}
+.qa-item.loi .qa-dot {
+	background: var(--danger);
+}
+.tpl-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 0;
+	border-bottom: 1px solid var(--border);
+	font-size: 12.5px;
+}

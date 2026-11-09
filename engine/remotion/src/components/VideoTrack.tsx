@@ -97,6 +97,8 @@ const ZoomedVideo: React.FC<{
 		objectFit: fit === 'blur' ? 'contain' : 'cover',
 		transform: `scale(${scale})`,
 		transformOrigin: cz ? `${(cz.x ?? 0.5) * 100}% ${(cz.y ?? 0.35) * 100}%` : '50% 35%',
+		// khung bám mặt: video khác tỉ lệ khung (vd ngang → dọc) cắt lệch về phía mặt người nói
+		objectPosition: cz && cz.x !== undefined ? `${cz.x * 100}% ${(cz.y ?? 0.4) * 100}%` : undefined,
 		filter,
 	};
 	// Làm mịn da: chồng 1 bản nhoè lên ở chế độ "lighten" — chỉ làm sáng các điểm tối nhỏ (mụn, lỗ chân lông, nếp)

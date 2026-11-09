@@ -29,8 +29,12 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va`. Chạy trong thư mục studio. D�
 - Tiếng đặt riêng: `timeline.sounds[]` · Tỉ lệ khung: `editor.aspect` (9:16 · 4:5 · 1:1 · 16:9).
 - Mẫu dùng lại của brand: `brand-kit/<brand>/editor-mau.json`.
 
+## C2. Tự động trong editor (bảng phải, khi chưa chọn gì)
+Gợi ý đồ hoạ theo lời nói · Kiểm tra & tự sửa (điểm 0–100) · Template cả video (áp / lưu dự án thành template).
+Người dùng nói "viết lại chữ template theo lời" → làm theo `work/template-fit.md`.
+
 ## D. Bàn giao
-Nút **✅ Bàn giao** trong editor chạy: `va approve` (người duyệt người dùng nhập) → `va render <ten>` (output/final.mp4) → `va drive publish <ten>` nếu studio đã nối Drive.
+Nút **✅ Bàn giao** trong editor chạy: `va approve` (người duyệt người dùng nhập) → `va render <ten>` (output/final.mp4) → `va hoc <ten>` (học gu từ phần đã sửa) → `va drive publish <ten>` nếu studio đã nối Drive.
 Sau đó làm tiếp phần Drive như skill **drive** mục D (người dùng kéo file lên, `va drive link … --kiem` đối chiếu) — chưa đối chiếu thì KHÔNG báo đã bàn giao.
 
 ## Nguyên tắc
