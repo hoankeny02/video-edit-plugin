@@ -26,9 +26,10 @@ def main():
     g = [f"[0:v]split={n}" + "".join(f"[vs{k}]" for k in range(n)),
          f"[0:a]asplit={n}" + "".join(f"[as{k}]" for k in range(n))]
     for k, c in enumerate(clips):
-        d = c["out"] - c["in"]
-        g.append(f"[vs{k}]trim=start={c['in']}:end={c['out']},setpts=PTS-STARTPTS[v{k}]")
-        g.append(f"[as{k}]atrim=start={c['in']}:end={c['out']},asetpts=PTS-STARTPTS,"
+        rate = c.get("rate", 1)  # tốc độ đoạn (editor): hình nhanh/chậm theo setpts, tiếng giữ cao độ bằng atempo
+        d = (c["out"] - c["in"]) / rate
+        g.append(f"[vs{k}]trim=start={c['in']}:end={c['out']},setpts=(PTS-STARTPTS)/{rate}[v{k}]")
+        g.append(f"[as{k}]atrim=start={c['in']}:end={c['out']},asetpts=PTS-STARTPTS," + (f"atempo={rate}," if rate != 1 else "") +
                  f"afade=t=in:d={f},afade=t=out:st={max(d - f, 0):.3f}:d={f}[a{k}]")
     g.append("".join(f"[v{k}][a{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
     g.append(f"[vc]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"

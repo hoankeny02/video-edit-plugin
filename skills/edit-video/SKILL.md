@@ -48,7 +48,7 @@ Việc từ Agent Content → luôn có `--ct`. Dự án đã có → `va status
 | 4 | Motion graphic theo brief/brand | **motion** | ⏸ Duyệt bảng đồ hoạ (gộp với bước 3 nếu được) |
 | 5 | Bản xem thử `va render <ten> --preview` | — | — |
 | 6 | **Duyệt chất lượng**: gọi subagent **video-qa** (Agent tool, subagent `video-edit:video-qa`) với tên dự án | — | Sửa các lỗi ❌ nó báo, dựng lại bản xem thử nếu có sửa. Ghi kết quả: `va sheet recap <ten> --buoc QA --qa "…"` |
-| 7 | Gửi bản xem thử + tóm tắt QA cho người dùng | — | ⏸ Góp ý → sửa → lặp |
+| 7 | Gửi bản xem thử + tóm tắt QA cho người dùng, **mời mở editor** để tự chỉnh (mục Editor bên dưới) | — | ⏸ Góp ý → sửa → lặp |
 | 8 | Xuất bản cuối | **export** | ⛔ **LUÔN hỏi**, kể cả chế độ "cứ làm luôn". Hỏi luôn: chỉ MP4 hay thêm bộ file cho CapCut. Người dùng duyệt → `va approve <ten> --nguoi "<tên>"` trước khi xuất |
 | 9 | Carousel (hỏi có muốn không) | **carousel** | ⏸ Duyệt chữ slide |
 | 10 | Bàn giao lên Drive `02 Final/<tháng>/<VD · tên>` (nếu đã nối Drive) | **drive** mục D | ⏸ Người dùng kéo file lên → agent đối chiếu `va drive link … --kiem` mới báo xong |
@@ -56,6 +56,21 @@ Việc từ Agent Content → luôn có `--ct`. Dự án đã có → `va status
 Chế độ "cứ làm luôn": bỏ qua các ⏸, chỉ dừng ở ⛔. Vẫn chạy video-qa.
 Đã nối Sheet: các lệnh `va` tự xếp hàng ghi tab 01 / 03 — **`va sheet push` ở mỗi ⏸, sau QA, và trước khi kết thúc** (skill **sheet** mục B).
 Góp ý cần sửa → `va sheet recap <ten> --buoc Sửa --gop-y "…" --trang-thai "Cần sửa"`.
+
+## Editor — người dùng tự chỉnh, không tốn token
+- Sau bản xem thử: chạy nền `va editor <ten> --no-open` (cổng 5188, tăng dần nếu bận) rồi mở http://localhost:5188 trong ô trình duyệt của app (preview_start với url). Không có ô trình duyệt thì bỏ `--no-open` để mở trình duyệt mặc định.
+- Trong editor người dùng: sửa chữ/màu/vị trí/kích cỡ, kéo thời điểm trên timeline, đổi phương án bố cục, đổi màu cả video, sửa chữ phụ đề, ẩn/xoá, Lưu, Xem thử/Render ra `output/edit-<n>.mp4`.
+- Góp ý nhỏ kiểu "đổi chữ này", "dời đồ hoạ kia" → gợi ý người dùng sửa trong editor thay vì nhờ agent (nhanh, không tốn token).
+- **Trước khi agent sửa `work/timeline.json`**: đọc lại file (editor có thể vừa lưu); **không đè phần tử có `edited: true` hoặc `locked: true`** trừ khi người dùng nói rõ; lưu xong tăng `rev` (dùng `timeline_v2.save`). Editor đang mở sẽ báo "có thay đổi mới" khi người dùng lưu tiếp.
+- Khi tạo đồ hoạ (skill motion), với cảnh quan trọng (hook, số liệu, CTA) tạo thêm 1 phương án trong `variants` (cùng nội dung, bố cục/loại khác) để người dùng đổi bằng 1 click. Cấu trúc ở `engine/scripts/timeline_v2.py`.
+- Xuất bản cuối từ bản đã chỉnh trong editor: `va render <ten>` như cũ (đọc đúng timeline đã lưu).
+- **Âm thanh / màu riêng từng video** (editor ghi, render đọc): `timeline.audio` = `{voice, music, sfx}` (1 = giữ nguyên); `timeline.music` = `{file: "input/music/x.mp3" | "brand/music/x.mp3", volume, duck, fadeOut}` (null = không nhạc, thiếu = theo brand); `timeline.color` = `{brightness, contrast, saturate, warmth (−1 lạnh … +0,35 ấm), smooth (làm mịn da 0–1), vignette (tối viền 0–0,7)}` đè `brand.color_grade`. Người dùng nói "sáng lên", "mịn da", "nhạc nhỏ lại"… → sửa các trường này (hoặc gợi ý họ kéo trong tab Âm thanh / Màu & da).
+- **Tốc độ / khung hình** nằm trong `work/cut-plan.json` (và `timeline.editor`): `speed` (cả video, 1.2 = nhanh 20%), `speeds`/`zooms` = `[{start, end (giây gốc), rate | scale, x, y, mode: still|in|out}]`. `va apply-cuts` sinh `clips[].rate` / `clips[].zoom`; giọng giữ cao độ. Người dùng nói "nói nhanh lên chút", "zoom vào mặt đoạn này" → sửa các trường này rồi `va apply-cuts`. **Vùng mặt**: `va faces <ten>` → `work/faces.json` (editor tự quét khi mở).
+- **Cảnh** (`timeline.scenes[]`, mỗi cảnh = 1 câu, neo `word_from`–`word_to`): editor tự chia khi mở lần đầu. Phần tử thuộc cảnh nào = theo thời điểm bắt đầu.
+- **"làm theo ghi chú / yêu cầu trong editor"** → đọc `work/timeline.json`:
+  - `scenes[].note` (ghi chú người dùng cho cảnh) → sửa đúng cảnh đó theo ghi chú (đồ hoạ, B-roll, chữ…), xong xoá `note` hoặc ghi kết quả vào `editor.banner`.
+  - `scenes[].ai_request` (bấm ✨ Nhờ AI trong Storyboard) → **không thay bố cục đang dùng**; dựng 1–2 phương án mới và thêm vào `scenes[].variants` dạng `{"label": "…", "layout": "<tên bố cục tiếng Việt>", "ai": true, "graphics": [...], "broll": [...]}` (phần tử neo theo từ trong cảnh, cùng định dạng `graphics[]`/`broll[]`), đặt `ai_layout: true`, xoá `ai_request`. Người dùng tự chọn trong Storyboard.
+  - Cuối cùng đặt `editor.banner` = 1 câu tóm tắt (ví dụ "Claude đã dựng 2 bố cục cho cảnh 3 và 7 — mở Storyboard, xem nhãn ✨"), lưu bằng `timeline_v2.save` để tăng `rev`. Editor đang mở: người dùng tải lại trang.
 
 ## Nguyên tắc
 - Không sửa/ghi đè file trong `input/`, brand kit (trừ khi người dùng bảo cập nhật brand), hay file gốc người dùng đưa.

@@ -15,7 +15,7 @@ export const SfxTrack: React.FC<{timeline: Timeline}> = ({timeline}) => {
 					name={`SFX ${e.type} #${e.id}`}
 					layout="none"
 				>
-					<Audio src={staticFile(e.file)} volume={e.volume} />
+					<Audio src={staticFile(e.file)} volume={e.volume * (timeline.audio?.sfx ?? 1)} />
 				</Sequence>
 			))}
 		</>

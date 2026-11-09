@@ -156,7 +156,7 @@ def validate(tl):
         if "sfx_volume" in g and not isinstance(g["sfx_volume"], (int, float)):
             errors.append(f"{tag}: sfx_volume phải là số 0–1")
         for name in props:
-            if name not in spec["props"]:
+            if name not in spec["props"] and not name.startswith("_"):  # _scale/_rot/_color… = biến đổi chung của editor
                 errors.append(f"{tag}: props.{name} không có trong catalog (sẽ bị bỏ qua)")
     return errors
 

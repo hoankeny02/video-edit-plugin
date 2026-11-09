@@ -87,13 +87,48 @@ export const GraphicsLayer: React.FC<{timeline: Timeline; brand: Brand}> = ({tim
 				if (dur <= 0) return null;
 				return (
 					<Sequence key={g.id} from={from} durationInFrames={dur} name={`${g.type} #${g.id}`} layout="none">
-						<div style={{position: 'absolute', inset: 0}}>
+						<Wrap g={g} brand={brand}>
 							<C props={withDefaults(g)} brand={brand} frames={dur} uid={String(g.id)} />
-						</div>
+						</Wrap>
 					</Sequence>
 				);
 			})}
 		</>
+	);
+};
+
+// Lớp bọc chung mỗi đồ hoạ — biến đổi do editor đặt, dùng được cho MỌI loại (không phải sửa từng component):
+//   props._scale (cỡ, 1 = gốc) · _rot (xoay, độ) · _flip (lật ngang) · _z (lớp, cao = trên) · _dx/_dy (dời thêm, tỉ lệ khung)
+//   props._color (màu chữ) · _font (font) · _weight (độ đậm) — đè lên mọi chữ trong đồ hoạ.
+// data-gid để editor đo khung và cho bấm chọn trên khung xem trước.
+const Wrap: React.FC<{g: Graphic; brand: Brand; children: React.ReactNode}> = ({g, brand, children}) => {
+	const p = (g.props ?? {}) as Record<string, unknown>;
+	const num = (k: string, d: number) => (typeof p[k] === 'number' && Number.isFinite(p[k]) ? (p[k] as number) : d);
+	const s = num('_scale', 1);
+	const rot = num('_rot', 0);
+	const dx = num('_dx', 0);
+	const dy = num('_dy', 0);
+	const flip = p._flip ? -1 : 1;
+	const ox = typeof p.x === 'number' ? (p.x as number) * 100 : 50;
+	const oy = typeof p.y === 'number' ? (p.y as number) * 100 : 50;
+	const t = [dx || dy ? `translate(${dx * 100}%, ${dy * 100}%)` : '', rot ? `rotate(${rot}deg)` : '', s !== 1 || flip < 0 ? `scale(${s * flip}, ${s})` : '']
+		.filter(Boolean)
+		.join(' ');
+	const color = typeof p._color === 'string' && p._color ? (brand.colors?.[p._color as string] ?? (p._color as string)) : '';
+	const css = [
+		p._font ? `font-family: "${String(p._font).replace(/"/g, '')}", sans-serif !important;` : '',
+		p._weight ? `font-weight: ${Number(p._weight)} !important;` : '',
+		color ? `color: ${color} !important; -webkit-text-fill-color: ${color} !important;` : '',
+	].join('');
+	return (
+		<div
+			data-gid={g.id}
+			className={`gfx-${g.id}`}
+			style={{position: 'absolute', inset: 0, transform: t || undefined, transformOrigin: `${ox}% ${oy}%`, zIndex: p._z ? Number(p._z) : undefined}}
+		>
+			{css ? <style>{`.gfx-${g.id} * { ${css} }`}</style> : null}
+			{children}
+		</div>
 	);
 };
 

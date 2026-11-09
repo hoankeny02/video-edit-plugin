@@ -13,6 +13,7 @@ export const Captions: React.FC<{timeline: Timeline; brand: Brand}> = ({timeline
 	if (activeGraphics(timeline, t).some((g) => g.hideCaptions)) return null;
 	const c = brand.captions;
 	const pageFrame = frame - Math.round(page.start * fps);
+	const keys = new Set(timeline.captions?.keys ?? []);
 
 	let scale = 1;
 	let opacity = 1;
@@ -46,7 +47,7 @@ export const Captions: React.FC<{timeline: Timeline; brand: Brand}> = ({timeline
 			{page.lines.map((line, li) => (
 				<div key={li} style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: c.fontSize * 0.36}}>
 					{line.map((w) => (
-						<CaptionWord key={w.i} word={w} t={t} page={page} brand={brand} />
+						<CaptionWord key={w.i} word={w} t={t} page={page} brand={brand} isKey={keys.has(w.i)} />
 					))}
 				</div>
 			))}
@@ -54,7 +55,8 @@ export const Captions: React.FC<{timeline: Timeline; brand: Brand}> = ({timeline
 	);
 };
 
-const CaptionWord: React.FC<{word: Word; t: number; page: CaptionPage; brand: Brand}> = ({word, t, page, brand}) => {
+// isKey: từ khoá người dùng tô trong editor (timeline.captions.keys) — luôn nổi màu nhấn, kể cả khi chưa nói tới
+const CaptionWord: React.FC<{word: Word; t: number; page: CaptionPage; brand: Brand; isKey?: boolean}> = ({word, t, page, brand, isKey}) => {
 	const c = brand.captions;
 	const all = page.lines.flat();
 	// Từ đang nói = từ cuối cùng đã bắt đầu (giữ nhấn trong lúc ngừng ngắn giữa 2 từ)
@@ -71,6 +73,10 @@ const CaptionWord: React.FC<{word: Word; t: number; page: CaptionPage; brand: Br
 	}
 	if (c.style === 'highlight-color' && isActive) color = c.highlightColor;
 	if (c.style === 'karaoke' && spoken) color = c.highlightColor;
+	if (isKey && background === 'transparent') {
+		background = c.highlightColor;
+		color = c.highlightTextColor;
+	}
 
 	const boxed = background !== 'transparent';
 	return (

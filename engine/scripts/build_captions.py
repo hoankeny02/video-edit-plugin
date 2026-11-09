@@ -142,18 +142,12 @@ def capitalize_sentences(words):
         new_sentence = bool(END_RE.search(w["w"]))
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("project")
-    a = ap.parse_args()
-    p = Project(a.project)
-    tl = p.read_json("work/timeline.json")
-    brand = p.brand
-    cs = brand["captions"]
+def build_pages(tl, brand):
+    """Chia lại phụ đề từ tl["words"] (áp captions.fixes). Ghi vào tl["captions"]; captions.locked → giữ nguyên."""
     caps = tl.setdefault("captions", {})
     if caps.get("locked"):
-        info("captions.locked = true → giữ nguyên phụ đề đã chỉnh tay.")
-        return
+        return caps.get("pages", [])
+    cs = {**brand["captions"], **(caps.get("override") or {})}
     fixes = caps.get("fixes", {})
     words = [{"i": w["i"], "w": fixes.get(str(w["i"]), w["w"]), "start": w["start"], "end": w["end"]}
              for w in tl["words"]]
@@ -172,6 +166,20 @@ def main():
     if pages:
         pages[-1]["end"] = min(tl["duration"], pages[-1]["end"] + 0.4)
     caps.update({"pages": pages, "fixes": fixes, "locked": False})
+    return pages
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("project")
+    a = ap.parse_args()
+    p = Project(a.project)
+    tl = p.read_json("work/timeline.json")
+    if tl.get("captions", {}).get("locked"):
+        info("captions.locked = true → giữ nguyên phụ đề đã chỉnh tay.")
+        return
+    pages = build_pages(tl, p.brand)
+    fixes = tl["captions"]["fixes"]
     p.write_json("work/timeline.json", tl)
     info(f"Phụ đề: {len(pages)} trang.")
     import tracker

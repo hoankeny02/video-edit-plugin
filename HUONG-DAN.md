@@ -62,6 +62,18 @@ Rồi làm và **dừng cho bạn duyệt**:
 Bận? Nói **"cứ làm luôn"** → agent tự quyết bước 1–4, chỉ hỏi trước khi xuất bản cuối.
 Làm dở? Gõ lại lệnh với tên video → agent làm tiếp đúng chỗ.
 
+### Tự chỉnh bằng Editor (không tốn token)
+
+Gõ **`/video-edit:editor`** (hoặc nói *"mở editor cho video …"*). Editor mở trên trình duyệt (`http://localhost:5188`):
+
+- **Bấm thẳng vào chữ / đồ hoạ trên video** để chọn — kéo để dời, kéo góc để đổi cỡ; bảng bên phải sửa nội dung, font, màu, vị trí, thời gian.
+- **Timeline**: kéo khối để dời, kéo hai đầu để đổi lúc hiện/tắt; **chuột phải** để nhân bản / ẩn / khoá / xoá / tách; nút **+** đầu mỗi hàng để thêm chữ, đồ hoạ, B-roll, tiếng. Phím: Space phát, ←→ từng khung, Delete xoá, ⌘D nhân bản, S tách.
+- Bên trái: **Cảnh** (mỗi câu một cảnh) · **Lời thoại** (bôi chữ → Cắt / Giữ lại) · **Kho** (kéo file B-roll, tiếng, nhạc từ máy vào).
+- Bên phải: **Chỉnh** · **Âm thanh** (giọng, nhạc nền, tiếng hiệu ứng) · **Màu** (sáng, ấm/lạnh, làm mịn da) · **Phụ đề** (kiểu, vị trí, cỡ, từ khoá).
+- **Storyboard**: đổi bố cục từng cảnh bằng 1 click; muốn bố cục riêng → *Nhờ AI* rồi nói với agent *"làm theo yêu cầu trong editor"*.
+- **Màu chủ đạo**, **tỉ lệ khung** (9:16 · 4:5 · 1:1 · 16:9), **tốc độ** (cả video / từng đoạn), **ảnh bìa**.
+- **Lưu** (⌘S) → **Xuất video** (ra `output/edit-<n>.mp4`, không ghi đè bản cũ) → **Bàn giao** khi đã duyệt.
+
 ---
 
 ## 4. Câu lệnh mẫu
