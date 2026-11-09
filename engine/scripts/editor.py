@@ -303,6 +303,10 @@ class Editor:
                 ban = renders[0]["file"].split("/")[-1].removesuffix(".mp4") if renders else ""
                 step("Ghi nhận duyệt", ["approve", self.p.name, "--nguoi", nguoi] + (["--ban", ban] if ban else []) + (["--gop-y", gop_y] if gop_y else []))
                 step("Xuất bản cuối 1080×1920", ["render", self.p.name])
+                try:  # học gu từ phần người dùng đã sửa (hồ sơ kênh)
+                    step("Học gu từ chỉnh tay", ["hoc", self.p.name])
+                except RuntimeError:
+                    job["log"] += "\n(bỏ qua bước học: chưa có bản AI để so)"
                 cfg = studio_config() or {}
                 if cfg.get("drive"):
                     step("Gom bộ bàn giao cho Drive", ["drive", "publish", self.p.name])
@@ -517,6 +521,39 @@ def make_handler(ed, dist):
                     with ed.lock:
                         tl = ed.recut(data["timeline"], data["cuts"])
                         return self.send_json({"timeline": tl, "resolved": ed.resolved(tl)})
+                if path == "/api/goi-y":  # đồ hoạ theo vai trò câu, trả timeline mới (chưa lưu, hoàn tác được)
+                    import roles
+                    tl = data["timeline"]
+                    picked = roles.apply(ed.p, tl, data.get("muc_do", "vua"))
+                    return self.send_json({"timeline": tl, "n": len(picked)})
+                if path == "/api/qa":
+                    import qa
+                    tl = data["timeline"]
+                    score, issues, rtl = qa.check(ed.p, tl)
+                    out = {"score": score, "issues": issues}
+                    if data.get("fix") and any(i.get("fix") for i in issues):
+                        out["done"] = qa.fix(ed.p, tl, issues, rtl)
+                        out["before"] = score
+                        out["score"], out["issues"], _ = qa.check(ed.p, tl)
+                        out["timeline"] = tl
+                    return self.send_json(out)
+                if path == "/api/template":
+                    import template as TP
+                    act = data.get("act")
+                    if act == "list":
+                        res = []
+                        for f in sorted(TP.tdir(ed.p.brand).glob("*.json")):
+                            t = json.loads(f.read_text(encoding="utf-8"))
+                            res.append({"id": t["id"], "ten": t["ten"], "nhom": t.get("nhom", ""), "aspect": t.get("aspect"), "n": len(t["graphics"]), "base": round(t["base_dur"])})
+                        return self.send_json(res)
+                    if act == "save":
+                        t = TP.save(ed.p, data["id"], data["ten"], data.get("nhom", ""), data.get("mo_ta", ""))
+                        return self.send_json({"ok": True, "n": len(t["graphics"])})
+                    if act == "apply":
+                        with ed.lock:
+                            tpl, n, nf, rev = TP.apply(ed.p, data["id"])
+                            tl = ed.timeline()
+                            return self.send_json({"timeline": tl, "n": n, "slots": nf, "rev": rev})
                 if path == "/api/ban-giao":
                     if not str(data.get("nguoi", "")).strip():
                         return self.send_json({"error": "Cần tên người duyệt"}, 400)

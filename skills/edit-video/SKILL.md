@@ -72,6 +72,12 @@ Góp ý cần sửa → `va sheet recap <ten> --buoc Sửa --gop-y "…" --trang
   - `scenes[].ai_request` (bấm ✨ Nhờ AI trong Storyboard) → **không thay bố cục đang dùng**; dựng 1–2 phương án mới và thêm vào `scenes[].variants` dạng `{"label": "…", "layout": "<tên bố cục tiếng Việt>", "ai": true, "graphics": [...], "broll": [...]}` (phần tử neo theo từ trong cảnh, cùng định dạng `graphics[]`/`broll[]`), đặt `ai_layout: true`, xoá `ai_request`. Người dùng tự chọn trong Storyboard.
   - Cuối cùng đặt `editor.banner` = 1 câu tóm tắt (ví dụ "Claude đã dựng 2 bố cục cho cảnh 3 và 7 — mở Storyboard, xem nhãn ✨"), lưu bằng `timeline_v2.save` để tăng `rev`. Editor đang mở: người dùng tải lại trang.
 
+## Gu kênh, template, QA tự động
+- **Trước khi dựng:** đọc `brand-kit/<brand>/ho-so-kenh.md` (hồ sơ kênh tự học từ những gì người dùng đã sửa) và làm theo.
+- Bước 4 (motion): có thể chạy `va gfx-suggest <ten> --apply` làm khung đồ hoạ theo vai trò câu rồi chỉnh chữ cho hay; hoặc người dùng chọn template: `va template apply <ten> <id>` rồi viết lại ô chữ theo `work/template-fit.md`.
+- Bước 6 (QA): chạy `va qa <ten> --fix` trước (lỗi kỹ thuật, tự sửa an toàn), rồi mới gọi subagent video-qa.
+- Người dùng muốn nhanh, không hỏi → skill **tu-lai**. Video dài nhiều đoạn → skill **video-dai**.
+
 ## Nguyên tắc
 - Không sửa/ghi đè file trong `input/`, brand kit (trừ khi người dùng bảo cập nhật brand), hay file gốc người dùng đưa.
 - Góp ý giữa chừng → sửa đúng file nguồn rồi chạy lại từ bước bị ảnh hưởng

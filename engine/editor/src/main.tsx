@@ -611,6 +611,66 @@ const App: React.FC<{init: State}> = ({init}) => {
 		if (row === 'Footage') return splitClipAt(t);
 	};
 
+	// ---- tự động: gợi ý đồ hoạ, QA, template ----
+	const [mucDo, setMucDo] = useState('vua');
+	const [autoBusy, setAutoBusy] = useState(false);
+	const [qaRes, setQaRes] = useState<null | {score: number; before?: number; done?: string[]; issues: {muc: string; msg: string; t: number | null}[]}>(null);
+	const [tpls, setTpls] = useState<{id: string; ten: string; nhom: string; aspect: string; n: number; base: number}[]>([]);
+	const loadTpls = useCallback(async () => setTpls(await api('/api/template', {act: 'list'})), []);
+	useEffect(() => {
+		loadTpls();
+	}, [loadTpls]);
+	const runSuggest = async () => {
+		setAutoBusy(true);
+		setBusy('Đang đọc lời nói để gợi ý đồ hoạ…');
+		try {
+			const j = await api('/api/goi-y', {timeline: tl, muc_do: mucDo});
+			setTl({...j.timeline, rev: tl.rev});
+			setBanner(j.n ? `Đã gợi ý ${j.n} đồ hoạ theo lời nói — mỗi cái có 1 phương án khác (Storyboard). Không ưng thì ⌘Z.` : 'Không còn chỗ trống hợp để thêm đồ hoạ (đã kín, hoặc lời nói không có số liệu / công cụ / liệt kê). Thử mức “Nhiều” hoặc thêm tay.');
+		} catch (e) {
+			alert('Gợi ý lỗi: ' + (e as Error).message);
+		}
+		setBusy('');
+		setAutoBusy(false);
+	};
+	const runQa = async (doFix: boolean) => {
+		setAutoBusy(true);
+		setBusy(doFix ? 'Đang kiểm tra và tự sửa…' : 'Đang kiểm tra…');
+		try {
+			const j = await api('/api/qa', {timeline: tl, fix: doFix});
+			if (j.timeline) setTl({...j.timeline, rev: tl.rev});
+			setQaRes(j);
+		} catch (e) {
+			alert('Kiểm tra lỗi: ' + (e as Error).message);
+		}
+		setBusy('');
+		setAutoBusy(false);
+	};
+	const applyTpl = async (id: string, ten: string) => {
+		if (!confirm(`Áp template “${ten}”? Đồ hoạ do AI/template cũ thêm sẽ được thay; phần bạn tự thêm giữ nguyên.`)) return;
+		if (dirty && !(await save())) return;
+		setAutoBusy(true);
+		setBusy('Đang áp template…');
+		try {
+			const j = await api('/api/template', {act: 'apply', id});
+			setTl(j.timeline);
+			setBanner(`Đã áp template “${ten}”: ${j.n} đồ hoạ. ${j.slots} ô chữ — nói với Claude “viết lại chữ template theo lời” để khớp nội dung.`);
+		} catch (e) {
+			alert('Áp template lỗi: ' + (e as Error).message);
+		}
+		setBusy('');
+		setAutoBusy(false);
+	};
+	const saveTpl = async () => {
+		const ten = prompt('Tên template (ví dụ: Chia sẻ kinh nghiệm 60–90s):');
+		if (!ten) return;
+		if (dirty && !(await save())) return;
+		const id = ten.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+		await api('/api/template', {act: 'save', id, ten});
+		loadTpls();
+		setBanner(`Đã lưu template “${ten}” vào thư viện brand — dùng lại cho video sau (Tự lái, editor).`);
+	};
+
 	// ---- mẫu dùng lại ----
 	const saveMau = () => {
 		if (!selItem || sel?.kind !== 'graphics') return;
@@ -1179,6 +1239,65 @@ const App: React.FC<{init: State}> = ({init}) => {
 								))}
 							</div>
 							<div className="hint">Giọng giữ cao độ; chữ, đồ hoạ, phụ đề tự khớp lại. Đoạn nào đã chỉnh tốc độ riêng thì giữ tốc độ riêng.</div>
+						</section>
+						<section>
+							<div className="p-sec">Gợi ý đồ hoạ theo lời nói</div>
+							<div className="hint">Số liệu → số to, nhắc công cụ → logo, liệt kê → nhãn cộng dồn, câu mở đầu → tiêu đề. Không đè phần bạn đã chỉnh.</div>
+							<div className="row gap-s">
+								<select style={{width: 110}} value={mucDo} onChange={(e) => setMucDo(e.target.value)}>
+									<option value="it">Ít</option>
+									<option value="vua">Vừa</option>
+									<option value="nhieu">Nhiều</option>
+								</select>
+								<button className="btn small" disabled={autoBusy} onClick={runSuggest}>
+									<Icon n="sparkle" size={13} /> Gợi ý
+								</button>
+							</div>
+						</section>
+						<section>
+							<div className="p-sec">Kiểm tra chất lượng</div>
+							<div className="row gap-s">
+								<button className="btn small" disabled={autoBusy} onClick={() => runQa(false)}>
+									Kiểm tra
+								</button>
+								<button className="btn small" disabled={autoBusy} onClick={() => runQa(true)}>
+									Kiểm tra & tự sửa
+								</button>
+							</div>
+							{qaRes ? (
+								<div className="qa-box">
+									<div className="qa-score">
+										<b>{qaRes.score}</b>/100{qaRes.before !== undefined ? <span className="dim"> · trước khi sửa {qaRes.before}</span> : null}
+									</div>
+									{qaRes.done?.length ? <div className="hint">Đã sửa: {qaRes.done.join(' · ')}</div> : null}
+									{qaRes.issues.map((i, k) => (
+										<button key={k} className={'qa-item ' + i.muc} onClick={() => i.t !== null && seek(i.t)}>
+											<span className="qa-dot" />
+											<span className="grow">{i.msg}</span>
+											{i.t !== null ? <span className="dim small">{fmt(i.t).slice(0, 5)}</span> : null}
+										</button>
+									))}
+									{!qaRes.issues.length ? <div className="hint">Không còn lỗi kỹ thuật.</div> : null}
+								</div>
+							) : null}
+						</section>
+						<section>
+							<div className="p-sec">Template cả video</div>
+							<div className="hint">Áp bộ khung dựng sẵn: tự co giãn theo độ dài video, bám vào câu nói. Phần bạn tự thêm giữ nguyên.</div>
+							{tpls.map((t) => (
+								<div key={t.id} className="tpl-row">
+									<span className="grow">
+										{t.ten} <span className="dim small">· {t.n} đồ hoạ · {t.aspect}</span>
+									</span>
+									<button className="btn small" disabled={autoBusy} onClick={() => applyTpl(t.id, t.ten)}>
+										Áp
+									</button>
+								</div>
+							))}
+							{!tpls.length ? <div className="hint">Chưa có template nào.</div> : null}
+							<button className="link small top-s" onClick={saveTpl}>
+								<Icon n="plus" size={12} /> Lưu dự án này thành template
+							</button>
 						</section>
 					</div>
 				)}
