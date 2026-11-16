@@ -13,6 +13,8 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
 2. `brand-kit/<brand>/broll/` — thư viện dùng chung của brand. Mô tả lưu lại ở `broll/_mo-ta.json` → chỉ mô tả 1 lần.
    Bản gốc dùng chung cho cả đội nằm trên Drive `02 Video/01 Source thô/02 B-roll dùng chung` — studio đã nối Drive thì
    trước khi ghép chạy `va drive compare broll` (skill **drive** mục C) để biết Drive có clip mới chưa tải về.
+   Người dùng có cả thư mục source lộn xộn (hàng chục, hàng trăm clip) → lọc trước bằng skill **loc-source**, rồi
+   `va loc-source broll <phiên> --brand <b> --nhom "…"` đưa nhóm hợp vào thư viện brand, kèm mô tả có sẵn.
 3. Stock bên ngoài (Pexels, Pixabay…) — **KHÔNG tự tải**.
    (Clip người dùng tự chụp/quay cho riêng video này → `input/broll/`; cảnh dùng lại lâu dài → đề nghị họ đưa lên Drive
    `02 B-roll dùng chung` rồi `va drive import broll …`.) Chỉ gợi ý từ khoá tìm kiếm trong mục "cảnh còn thiếu";

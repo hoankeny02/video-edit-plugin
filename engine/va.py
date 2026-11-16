@@ -27,6 +27,7 @@ COMMANDS = {
     "apply-cuts": ("apply_cuts.py", [], "áp dụng cắt → timeline.json"),
     "render-cut": ("render_cut.py", [], "xuất bản cắt thô (chưa phụ đề) [--preview]"),
     "captions": ("build_captions.py", [], "chia phụ đề"),
+    "loc-source": ("sources.py", [], "lọc source: va loc-source quet|xem|nhom|luoi|ghi|xep|hoan-tac|broll|list"),
     "broll-scan": ("broll_scan.py", [], "quét B-roll (dự án + thư viện brand)"),
     "broll-match": ("broll.py", ["match"], "ghép B-roll nháp"),
     "broll-apply": ("broll.py", ["apply"], "ghi B-roll vào timeline"),
