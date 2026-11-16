@@ -228,6 +228,31 @@ expect_code 0 "sfx-split --names cắt thành file" "$VA" sfx-split "$T/tong-hop
 [ -f brand-kit/demo/music/sfx/beep-thap.mp3 ] && [ -f brand-kit/demo/music/sfx/beep-cao.mp3 ] && ok "có beep-thap.mp3 + beep-cao.mp3" || bad "sfx-split không ra file"
 expect_out "đã có — giữ nguyên" "sfx-split không ghi đè file đã có" "$VA" sfx-split "$T/tong-hop.m4a" --brand demo --cuts "0 0.8" --names "beep-thap,moi"
 
+echo "■ Lọc source"
+SRC="$T/src lộn xộn"; mkdir -p "$SRC/ngay 1" "$SRC/_bo-qua"
+"$FF" -v error -y -f lavfi -i "testsrc2=s=360x640:d=2" -c:v libx264 -preset ultrafast "$SRC/ngay 1/a.mp4"
+"$FF" -v error -y -f lavfi -i "mandelbrot=s=640x360:end_pts=2" -t 2 -c:v libx264 -preset ultrafast "$SRC/b.mp4"
+cp "$SRC/ngay 1/a.mp4" "$SRC/a ban sao.mp4"
+"$FF" -v error -y -f lavfi -i "color=c=0x050505:s=360x640:d=2" -c:v libx264 -preset ultrafast "$SRC/toi.mp4"
+"$FF" -v error -y -f lavfi -i "sine=f=440:d=1" "$SRC/nhac.mp3"
+cp "$SRC/b.mp4" "$SRC/_bo-qua/"
+expect_out "5 file: 4 video, 0 ảnh, 1 âm thanh" "quét bỏ qua thư mục _ , đếm đúng loại" "$VA" loc-source quet "$SRC" --ten thu
+"$PY" -c "
+import json;m=json.load(open('loc-source/thu/manifest.json'));by={i['file']:i for i in m['items']}
+assert 'trùng' in ' '.join(by['a ban sao.mp4']['canh_bao']) or 'trùng' in ' '.join(by['ngay 1/a.mp4']['canh_bao']), by
+assert 'tối' in by['toi.mp4']['canh_bao'] and not by['b.mp4']['canh_bao'], by
+assert by['nhac.mp3']['nhom']=='Âm thanh' and len(m['luoi'])==1" && ok "cảnh báo trùng/tối đúng, âm thanh tự vào nhóm, có lưới" || bad "cảnh báo/lưới sai"
+expect_out "1 lưới chưa phân loại" "luoi liệt kê lưới còn lại" "$VA" loc-source luoi thu
+expect_code 1 "xep chặn khi chưa xong" "$VA" loc-source xep thu --dich "$T/da-loc"
+echo '[{"so":1,"nhom":"Cảnh A"},{"so":2,"nhom":"Cảnh B","tags":["x"]},{"so":3,"nhom":"Cảnh A","mo_ta":"bản sao","loai_bo":"trùng #1"},{"so":5,"nhom":"Cảnh A","loai_bo":"tối"}]' > "$T/kq.json"
+expect_out "Còn 0 chưa phân loại" "ghi kết quả" "$VA" loc-source ghi thu "$T/kq.json"
+expect_code 0 "xếp thư mục (bản ảo)" "$VA" loc-source xep thu --dich "$T/da-loc"
+[ -f "$T/da-loc/00 Cần xem lại/a.mp4" ] && [ -f "$T/da-loc/01 Cảnh A/a ban sao.mp4" ] && [ -f "$T/da-loc/02 Cảnh B/b.mp4" ] && [ -f "$T/da-loc/02 Cảnh B/_mo-ta.json" ] \
+  && [ -f "$SRC/b.mp4" ] && ok "đúng thư mục, có _mo-ta.json, gốc còn nguyên" || bad "xếp sai"
+expect_code 0 "đưa nhóm vào B-roll brand" "$VA" loc-source broll thu --brand demo --nhom "Cảnh B"
+"$PY" -c "import json;c=json.load(open('brand-kit/demo/broll/_mo-ta.json'));assert c['b.mp4']['tags']==['x'] and 'toi.mp4' not in c" \
+  && ok "B-roll kèm mô tả, bỏ clip loại" || bad "B-roll sai"
+
 cd "$PLUGIN" && rm -rf "$T"
 echo
 echo "Kết quả: $PASS đạt, $FAIL lỗi"

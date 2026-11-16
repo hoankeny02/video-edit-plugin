@@ -62,6 +62,15 @@ Rồi làm và **dừng cho bạn duyệt**:
 Bận? Nói **"cứ làm luôn"** → agent tự quyết bước 1–4, chỉ hỏi trước khi xuất bản cuối.
 Làm dở? Gõ lại lệnh với tên video → agent làm tiếp đúng chỗ.
 
+### Lọc source (thư mục video/ảnh lộn xộn)
+
+Gõ **`/video-edit:loc-source`** (hoặc nói *"lọc source trong thư mục …"*). Agent xem 3 khung hình (đầu, giữa, cuối) của từng
+clip, xếp vào nhóm, viết mô tả và từ khoá, đánh dấu clip mờ, tối, rung, quay nhầm hoặc trùng. Dashboard trên trình duyệt
+(`http://localhost:5189`) cho bạn xem trực tiếp từng clip bay vào nhóm của nó.
+- Kết quả là thư mục mới `<tên> (đã lọc)/01 <nhóm>/…`, `00 Cần xem lại/…`. **File gốc giữ nguyên**: thư mục mới chỉ chứa bản ảo nên không tốn thêm dung lượng.
+- Muốn dọn hẳn thư mục gốc thì nói *"chuyển hẳn"*. Đổi ý thì có lệnh hoàn tác.
+- Nhóm nào làm cảnh minh hoạ được thì agent hỏi bạn có đưa vào **thư viện B-roll** của brand không. Mô tả đi theo luôn, lần dựng sau không phải xem lại.
+
 ### Tự chỉnh bằng Editor (không tốn token)
 
 Gõ **`/video-edit:editor`** (hoặc nói *"mở editor cho video …"*). Editor mở trên trình duyệt (`http://localhost:5188`):

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lọc source</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f7f7f8; --line: #e6e6e9; --text: #1d1d22; --muted: #6e6e78;
+    --accent: #6864AE; --accent-soft: #eeedf7; --warn: #b4531f; --warn-soft: #fbf1ea;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "Be Vietnam Pro", Roboto, sans-serif; }
+  header { padding: 20px 28px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .eyebrow { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+  h1 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
+  h1 .done { color: var(--accent); }
+  .status { font-size: 13px; color: var(--muted); }
+  .status b { color: var(--text); font-weight: 600; }
+  .stats { margin: 0 28px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .stat { padding: 10px 14px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar { margin: 12px 28px 0; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  body.ready .bar i { transition: width .6s ease; }
+  main { display: flex; gap: 14px; padding: 16px 28px 28px; align-items: flex-start; }
+  .pool { flex: 0 0 34%; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    overflow: hidden; }
+  body.ready .pool { transition: flex-basis .7s ease, opacity .5s ease, padding .7s ease; }
+  .pool.empty { flex-basis: 0; opacity: 0; padding: 0; border-width: 0; margin-right: -14px; }
+  .cols { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; min-width: 0; }
+  .col { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg); min-height: 120px; }
+  .col.review { background: var(--warn-soft); border-color: #f0d9c9; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .head .n { font-weight: 600; font-size: 13px; }
+  .head .c { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .desc { font-size: 12px; color: var(--muted); margin-bottom: 8px; min-height: 0; }
+  .grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pool .grid { gap: 5px; }
+  .t { width: 40px; height: 40px; border-radius: 6px; background-color: #ddd; background-repeat: no-repeat;
+    background-size: 300% 100%; background-position: 50% 50%; cursor: pointer; position: relative; flex: none; }
+  .pool .t { width: 46px; height: 46px; }
+  .t.img { background-size: cover; }
+  .t.wait { background-image: none !important; background: repeating-linear-gradient(45deg, #ececee 0 6px, #e3e3e6 6px 12px); }
+  .t.audio { background: var(--accent-soft); display: grid; place-items: center; }
+  .t.audio svg { width: 18px; height: 18px; stroke: var(--accent); }
+  .t.flag::after { content: ""; position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+  .t:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .t.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pool-msg { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  aside { position: fixed; right: 16px; bottom: 16px; width: 360px; max-width: calc(100vw - 32px); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.08); padding: 14px; display: none; }
+  aside.on { display: block; }
+  aside .strip { width: 100%; aspect-ratio: 3 / 1; background: #111 center / contain no-repeat; border-radius: 8px; }
+  aside .strip.one { aspect-ratio: 1 / 1; }
+  aside .f { font-weight: 600; margin: 10px 0 2px; word-break: break-all; }
+  aside .meta { font-size: 12px; color: var(--muted); }
+  aside .md { margin: 8px 0 6px; }
+  aside .tags span { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); margin: 0 4px 4px 0; }
+  aside .w { font-size: 12px; color: var(--warn); margin-top: 4px; }
+  aside .x { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 18px; color: var(--muted); cursor: pointer; }
+  .err { margin: 40px 28px; color: var(--muted); }
+  @media (max-width: 900px) {
+    header, main { padding-left: 16px; padding-right: 16px; }
+    .stats, .bar { margin-left: 16px; margin-right: 16px; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stat:nth-child(3) { border-right: 0; }
+    .stat:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
+    main { flex-direction: column; }
+    .pool { flex-basis: auto; width: 100%; }
+    .pool.empty { display: none; }
+    .cols { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="eyebrow" id="eyebrow">Video Edit · Lọc source</div>
+    <h1 id="title">Đang tải…</h1>
+  </div>
+  <div class="status" id="status"></div>
+</header>
+<div class="stats" id="stats"></div>
+<div class="bar"><i id="bar"></i></div>
+<main>
+  <section class="pool" id="pool">
+    <div class="head"><span class="n">Chưa phân loại</span><span class="c" id="poolc"></span></div>
+    <div class="grid" id="poolgrid"></div>
+    <div class="pool-msg" id="poolmsg"></div>
+  </section>
+  <section class="cols" id="cols"></section>
+</main>
+<aside id="detail"><button class="x" onclick="closeDetail()">×</button><div id="dbody"></div></aside>
+
+<script>
+const REVIEW = "Cần xem lại";
+const AUDIO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>';
+const els = new Map();      // so → phần tử thumbnail
+const cols = new Map();     // tên nhóm → {box, grid, count, desc}
+let M = null, selected = null, lastSig = "";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtDur = s => s == null ? "" : s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}` : `${s.toFixed(1)}s`;
+const fmtSize = n => { const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return `${n.toFixed(i > 2 ? 1 : 0)} ${u[i]}`; };
+
+function groupOf(it) { return !it.nhom ? null : (it.loai_bo ? REVIEW : it.nhom); }
+
+function ensureCol(name, desc, review) {
+  if (cols.has(name)) { const c = cols.get(name); if (desc != null) c.desc.textContent = desc; return c; }
+  const box = document.createElement("div");
+  box.className = "col" + (review ? " review" : "");
+  box.innerHTML = `<div class="head"><span class="n"></span><span class="c"></span></div><div class="desc"></div><div class="grid"></div>`;
+  box.querySelector(".n").textContent = name;
+  const c = { box, grid: box.querySelector(".grid"), count: box.querySelector(".c"), desc: box.querySelector(".desc") };
+  c.desc.textContent = desc || "";
+  cols.set(name, c);
+  return c;
+}
+
+function thumb(it) {
+  let el = els.get(it.so);
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "t";
+    el.onclick = () => showDetail(it.so);
+    els.set(it.so, el);
+  }
+  const cls = ["t"];
+  if (it.loai === "âm thanh") { cls.push("audio"); if (!el.innerHTML) el.innerHTML = AUDIO_SVG; }
+  else if (!it.so_khung) cls.push("wait");
+  else {
+    if (it.so_khung === 1) cls.push("img");
+    const url = `url("/${it.khung}")`;
+    if (el.dataset.bg !== url) { el.style.backgroundImage = url; el.dataset.bg = url; }
+  }
+  if (it.canh_bao?.length || it.loai_bo) cls.push("flag");
+  if (selected === it.so) cls.push("sel");
+  el.className = cls.join(" ");
+  el.title = `#${it.so} ${it.file}${it.mo_ta ? "\n" + it.mo_ta : ""}`;
+  return el;
+}
+
+function render(m) {
+  M = m;
+  const items = m.items, N = items.length;
+  const scanned = items.filter(x => x.da_quet).length;
+  const sorted = items.filter(x => x.nhom).length;
+  const review = items.filter(x => x.loai_bo).length;
+  const cnt = k => items.filter(x => x.loai === k).length;
+
+  $("title").innerHTML = m.trang_thai === "da-xep" || (sorted === N && N)
+    ? `${esc(m.ten)}, <span class="done">đã gọn gàng</span>` : esc(m.ten);
+  document.title = `${m.ten} · Lọc source`;
+  const phase = m.trang_thai === "dang-quet" ? `Đang quét <b>${scanned}/${N}</b>`
+    : m.trang_thai === "da-xep" ? `Đã xếp <b>${m.xep?.so_file ?? sorted}</b> file vào thư mục ${m.xep?.chuyen ? "(đã chuyển)" : ""}`
+    : sorted < N ? `Claude đang xem · <b>${sorted}/${N}</b>` : `Đã phân loại xong · chờ xếp vào thư mục`;
+  $("status").innerHTML = phase;
+  $("eyebrow").textContent = `Video Edit · Lọc source · ${m.thu_muc.split(/[\\/]/).filter(Boolean).pop()}`;
+  $("eyebrow").title = m.thu_muc;
+
+  const stats = [
+    ["Tổng số file", N], ["Video", cnt("video")], ["Ảnh", cnt("ảnh")], ["Âm thanh", cnt("âm thanh")],
+    ["Đã phân loại", `${sorted}/${N}`], ["Cần xem lại", review],
+  ];
+  $("stats").innerHTML = stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  const prog = m.trang_thai === "dang-quet" ? scanned / N * 0.25 : 0.25 + sorted / N * 0.75;
+  $("bar").style.width = `${Math.round((m.trang_thai === "da-xep" ? 1 : prog) * 100)}%`;
+
+  // cột nhóm theo thứ tự đã đặt, rồi nhóm mới phát sinh, "Cần xem lại" cuối
+  const order = m.nhom.map(g => g.ten);
+  items.forEach(it => { if (it.nhom && !it.loai_bo && !order.includes(it.nhom)) order.push(it.nhom); });
+  const descs = Object.fromEntries(m.nhom.map(g => [g.ten, g.mo_ta]));
+  const want = [...order]; if (review) want.push(REVIEW);
+  want.forEach(n => ensureCol(n, descs[n] ?? null, n === REVIEW));
+  const colsBox = $("cols");
+  want.forEach(n => colsBox.appendChild(cols.get(n).box));            // giữ đúng thứ tự
+  [...cols.keys()].filter(n => !want.includes(n)).forEach(n => { cols.get(n).box.remove(); cols.delete(n); });
+
+  // FLIP: ghi vị trí cũ → chuyển chỗ → bay từ vị trí cũ tới vị trí mới
+  const before = new Map();
+  els.forEach((el, so) => { if (el.isConnected) before.set(so, el.getBoundingClientRect()); });
+  const moved = [];
+  for (const it of items) {
+    const el = thumb(it);
+    const g = groupOf(it);
+    const parent = g ? cols.get(g).grid : $("poolgrid");
+    if (el.parentElement !== parent) {
+      // giữ thứ tự theo số trong mỗi ô
+      let next = null;
+      for (const ch of parent.children) if (+ch.dataset.so > it.so) { next = ch; break; }
+      el.dataset.so = it.so;
+      parent.insertBefore(el, next);
+      if (before.has(it.so)) moved.push(it.so);
+    }
+  }
+  const pool = $("pool"), left = N - sorted;
+  pool.classList.toggle("empty", left === 0 && m.trang_thai !== "dang-quet");
+  $("poolc").textContent = left;
+  $("poolmsg").textContent = m.trang_thai === "dang-quet" ? "Đang cắt khung hình…" : left ? "Claude đang xem từng lưới ảnh và xếp nhóm." : "";
+  cols.forEach((c, n) => { c.count.textContent = c.grid.children.length; });
+
+  moved.forEach((so, i) => {
+    const el = els.get(so), a = before.get(so), b = el.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (!dx && !dy) return;
+    el.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(1.15)`, opacity: .6 },
+      { transform: "translate(0,0) scale(1)", opacity: 1 },
+    ], { duration: 650, delay: Math.min(i * 12, 600), easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+  });
+  if (selected) showDetail(selected, true);
+  if (!document.body.classList.contains("ready")) requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
+}
+
+function showDetail(so, refresh) {
+  const it = M.items.find(x => x.so === so); if (!it) return;
+  if (selected && els.get(selected)) els.get(selected).classList.remove("sel");
+  selected = so; els.get(so)?.classList.add("sel");
+  const meta = [it.loai, fmtDur(it.thoi_luong), it.kich_thuoc ? `${it.kich_thuoc[0]}×${it.kich_thuoc[1]}` : "", it.huong,
+    it.co_tieng === false ? "không tiếng" : "", fmtSize(it.dung_luong)].filter(Boolean).join(" · ");
+  const strip = it.so_khung ? `<div class="strip ${it.so_khung === 1 ? "one" : ""}" style="background-image:url('/${it.khung}')"></div>` : "";
+  $("dbody").innerHTML = `${strip}
+    <div class="f">#${it.so} · ${esc(it.file)}</div>
+    <div class="meta">${esc(meta)}</div>
+    <div class="md">${it.nhom ? `<b>${esc(it.nhom)}</b> — ` : ""}${esc(it.mo_ta || (it.nhom ? "" : "Chưa phân loại"))}</div>
+    <div class="tags">${(it.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
+    ${it.loai_bo ? `<div class="w">Cần xem lại: ${esc(it.loai_bo)}</div>` : ""}
+    ${it.canh_bao?.length ? `<div class="w">Cảnh báo kỹ thuật: ${esc(it.canh_bao.join(", "))}</div>` : ""}`;
+  $("detail").classList.add("on");
+}
+function closeDetail() { $("detail").classList.remove("on"); if (selected) els.get(selected)?.classList.remove("sel"); selected = null; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
+
+async function tick() {
+  try {
+    const r = await fetch("/api/manifest", { cache: "no-store" });
+    const txt = await r.text();
+    if (txt !== lastSig) { lastSig = txt; render(JSON.parse(txt)); }
+  } catch (e) { if (!M) document.querySelector("main").innerHTML = `<div class="err">Không đọc được dữ liệu phiên lọc. Lệnh va loc-source xem còn chạy không?</div>`; }
+  setTimeout(tick, M && M.trang_thai === "da-xep" ? 4000 : 1000);
+}
+tick();
+</script>
+</body>
+</html>
