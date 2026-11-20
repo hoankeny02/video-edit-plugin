@@ -30,6 +30,9 @@ như mục dưới (bỏ phần phụ đề/cut-plan/B-roll).
 - **Hình**: chụp 6–10 khung bằng `va gfx-still <ten> <giây>` — chọn: 1s, giữa mỗi đồ hoạ lớn, giữa vài B-roll,
   2s cuối. Read từng ảnh: chữ tràn mép, bị logo/đồ hoạ che, phụ đề đè lên mặt/sản phẩm, dấu tiếng Việt lỗi
   (ô vuông, dấu rời), B-roll không hợp câu, khung trống/đen.
+- **Phong cách chân thật** (`project.json > style_preset` = `chan-that`): soát theo `${CLAUDE_PLUGIN_ROOT}/skills/edit-video/chan-that.md`:
+  chuyển cảnh hiệu ứng, sticker, zoom theo nhịp, chữ viết HOA, emoji, tiêu đề kiểu "Bạn có biết…", B-roll stock không khớp câu,
+  đoạn nghe dính không có chỗ thở → báo ⚠️. Không báo "thiếu đồ hoạ / đoạn trống" với phong cách này.
 - **Nhịp & brief**: độ dài so với brief (`length`), 3 giây đầu có hook không, mật độ đồ hoạ (quá dày > 1 đồ hoạ lớn / 3s),
   CTA cuối có không.
 

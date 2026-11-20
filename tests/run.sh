@@ -253,6 +253,59 @@ expect_code 0 "đưa nhóm vào B-roll brand" "$VA" loc-source broll thu --brand
 "$PY" -c "import json;c=json.load(open('brand-kit/demo/broll/_mo-ta.json'));assert c['b.mp4']['tags']==['x'] and 'toi.mp4' not in c" \
   && ok "B-roll kèm mô tả, bỏ clip loại" || bad "B-roll sai"
 
+echo "■ Phong cách chân thật (va style chan-that)"
+cd "$T/st" || exit 1
+expect_out "chan-that" "va style list có chan-that" "$VA" style list
+expect_code 0 "áp chan-that cho dự án" "$VA" style thu-sheet chan-that
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "timeline: phụ đề trơn, tắt zoom, chỉ pop, không nhạc; render.resolve dùng đúng" || bad "áp phong cách sai"
+import json, sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import Project
+import render as R
+p = Project("thu-sheet"); tl = p.read_json("work/timeline.json")
+assert p.meta["style_preset"] == "chan-that" and tl["style_preset"] == "chan-that"
+assert tl["captions"]["override"]["style"] == "plain" and tl["captions"]["override"]["uppercase"] is False, tl["captions"]
+assert tl["zoom"]["intensity"] == 0 and tl["music"] is None
+assert set(tl["sfx"]["map"].values()) == {"pop.mp3"} and tl["sfx"]["volume"] <= 0.35, tl["sfx"]
+rtl, rb, _ = R.resolve(p, tl)
+assert rb["zoom"]["intensity"] == 0 and rb["captions"]["style"] == "plain" and rb["captions"]["animation"] == "fade", (rb["zoom"], rb["captions"])
+assert all(e["file"].endswith("pop.mp3") for e in rtl["sfx_events"]), rtl["sfx_events"]
+from styles import load_style, cut_overrides
+c = cut_overrides(load_style("chan-that"))
+assert c["silence_max"] == 0.7 and c["pad"] == 0.15 and "ờ" not in c["fillers"] and "ừm" in c["fillers"], c
+PYEOF
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "va qa: không ép thêm hiệu ứng, báo + tự bỏ chuyển cảnh kiểu template" || bad "qa phong cách sai"
+import json, sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import Project
+import qa
+p = Project("thu-sheet"); tl = p.read_json("work/timeline.json")
+score, issues, rtl = qa.check(p, tl)
+codes = {i["code"] for i in issues}
+assert "pc-chuyen-canh" in codes and not codes & {"mo-dau", "doan-trong"}, codes
+done = qa.fix(p, tl, issues, rtl)
+assert not any(g["type"] == "Flash" for g in tl["graphics"]) and any("kiểu template" in d for d in done), (done, tl["graphics"])
+assert sum("kiểu template" in d for d in done) == 1, done
+PYEOF
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "gfx-suggest theo phong cách: không quá giới hạn, không loại bị cấm" || bad "gfx-suggest vượt giới hạn phong cách"
+import sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import Project
+from styles import load_style
+import roles
+p = Project("thu-sheet"); tl = p.read_json("work/timeline.json")
+st = load_style("chan-that")
+picked, _ = roles.suggest({**tl, "graphics": []}, p.brand, "nhieu", None, st)
+assert len(picked) <= st["gioi_han"]["do_hoa"], len(picked)
+assert not any(c["main"][0] in st["cam_do_hoa"] for c in picked), [c["main"][0] for c in picked]
+PYEOF
+expect_code 0 "bỏ phong cách" "$VA" style thu-sheet --bo
+"$PY" -c "import json;t=json.load(open('projects/thu-sheet/work/timeline.json'));m=json.load(open('projects/thu-sheet/project.json'));assert 'zoom' not in t and 'style_preset' not in t and 'style_preset' not in m" \
+  && ok "--bo trả về theo brand" || bad "--bo còn sót"
+expect_out "VD-" "va new --style chan-that ghi phong cách" "$VA" new thu-chan-that --brand demo --style chan-that
+"$PY" -c "import json;assert json.load(open('projects/thu-chan-that/project.json'))['style_preset']=='chan-that'" \
+  && ok "project.json có style_preset" || bad "va new không ghi style_preset"
+
 cd "$PLUGIN" && rm -rf "$T"
 echo
 echo "Kết quả: $PASS đạt, $FAIL lỗi"

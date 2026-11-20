@@ -62,6 +62,10 @@ Rồi làm và **dừng cho bạn duyệt**:
 Bận? Nói **"cứ làm luôn"** → agent tự quyết bước 1–4, chỉ hỏi trước khi xuất bản cuối.
 Làm dở? Gõ lại lệnh với tên video → agent làm tiếp đúng chỗ.
 
+**Không muốn video "trông như AI edit"?** Khi agent hỏi phong cách, chọn **chân thật** (hoặc nói *"dựng kiểu chân thật"*).
+Agent giữ nhịp thở tự nhiên, phụ đề gọn chỉ tô từ khoá, không zoom theo nhịp, không chuyển cảnh hiệu ứng, tiếng hiệu ứng chỉ pop,
+không nhạc nền, tối đa 4 đồ hoạ. Video đang làm: nói *"chuyển video X sang kiểu chân thật"* (agent chạy `va style X chan-that`).
+
 ### Lọc source (thư mục video/ảnh lộn xộn)
 
 Gõ **`/video-edit:loc-source`** (hoặc nói *"lọc source trong thư mục …"*). Agent xem 3 khung hình (đầu, giữa, cuối) của từng
@@ -96,6 +100,7 @@ Gõ **`/video-edit:editor`** (hoặc nói *"mở editor cho video …"*). Editor
 | "câu hook chữ to bay lên, nền mờ" · "số 300% nhảy lên" · "liệt kê 3 bước" · "zoom nhấn chữ miễn phí" · "CTA cuối: comment TÀI LIỆU" · "hiện tên mình ở đầu" | thêm đồ hoạ |
 | "có những kiểu đồ hoạ nào?" | gửi ảnh mẫu |
 | "bỏ nhạc video này", "nhạc nhỏ lại", "màu ấm hơn" | sửa riêng video / sửa brand |
+| "dựng kiểu chân thật", "bớt hiệu ứng, nhìn đỡ AI" | phong cách chân thật (`va style <ten> chan-that`) |
 | "xuất cho CapCut", "cho mình file phụ đề srt" | xuất bộ file có lớp / .srt |
 | "làm carousel 8 slide, CTA là lưu bài" | carousel 1080×1350 |
 | "video X đang tới đâu?", "có những dự án nào?" | báo tiến độ |

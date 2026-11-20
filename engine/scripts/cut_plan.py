@@ -99,11 +99,16 @@ def main():
     ap.add_argument("--keep-off-script", action="store_true", help="giữ các câu nói ngoài kịch bản")
     a = ap.parse_args()
     cfg = load_config()["cut"]
+    p = Project(a.project)
+    from styles import project_style, cut_overrides
+    st = project_style(p)
+    if st:
+        cfg.update(cut_overrides(st))
+        print(f"Phong cách {st['ten']}: giữ lặng ≤ {cfg['silence_max']}s, đệm {cfg['pad']}s.")
     if a.silence is not None:
         cfg["silence_max"] = a.silence
     if a.keep_off_script:
         cfg["cut_off_script"] = False
-    p = Project(a.project)
     tr = p.read_json("work/transcript.json")
     words = [w for s in tr["segments"] for w in s["words"] if w["end"] > w["start"] or norm(w["w"])]
     toks = [norm(w["w"]) or "_" for w in words]

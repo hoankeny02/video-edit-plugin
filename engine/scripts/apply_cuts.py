@@ -90,6 +90,10 @@ def main():
     p = Project(a.project)
     plan = p.read_json("work/cut-plan.json")
     tl = recompute(p, p.read_json("work/timeline.json", default={}), plan)
+    from styles import project_style, apply_to_timeline
+    st = project_style(p)
+    if st and tl.get("style_preset") != st["id"]:  # lần đầu có timeline: áp phong cách của dự án (va new --style / va style)
+        apply_to_timeline(tl, st, p.brand)
     p.write_json("work/timeline.json", tl)
     info(f"timeline.json: {len(tl['clips'])} đoạn giữ, tổng {fmt_time(tl['duration'])}, {len(tl['words'])} từ.")
 

@@ -9,8 +9,9 @@ allowed-tools: Bash(va:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/va:*), Read, Write, Ed
 Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va`. Chạy trong thư mục studio.
 
 ## A. Một video
-1. Hỏi gộp 1 lần (nếu chưa rõ): brand, có dùng template nào không (`va template list`), mật độ đồ hoạ (ít / vừa / nhiều).
-2. Chạy **nền**: `va autopilot <đường-dẫn-video> --brand <b> [--ten "Tên"] [--template <id>] [--muc-do vua]`
+1. Hỏi gộp 1 lần (nếu chưa rõ): brand, có dùng template nào không (`va template list`), mật độ đồ hoạ (ít / vừa / nhiều),
+   phong cách **chân thật — ít dấu hiệu AI** không (→ thêm `--style chan-that`, mật độ tự về ít; xem [quy tắc](../edit-video/chan-that.md)).
+2. Chạy **nền**: `va autopilot <đường-dẫn-video> --brand <b> [--ten "Tên"] [--template <id>] [--muc-do vua] [--style chan-that]`
    (hoặc tên dự án đã có thay cho đường dẫn). ~1,5–2 phút cho clip 1 phút + thời gian chép lời.
 3. Xong: đọc `projects/<ten>/work/autopilot.json` + `work/qa.md`. Với đồ hoạ tự thêm (`auto_role` trong timeline) — **đọc lại chữ**,
    viết lại cho gọn/đúng ý nếu vụng (chữ máy lấy từ lời nói, có thể dài hoặc lủng củng), giữ viết thường như câu; lưu bằng `timeline_v2.save`.

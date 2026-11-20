@@ -63,6 +63,8 @@ nhập từ zip/thư mục tải trên Drive `02 Video/01 Source thô/04 Đồ h
 (tự nhận: video nền trong suốt → kẻ line; video ≤ 3s nền đen → film burn). `va fx-list --brand <b>` = danh sách id; ảnh
 `do-hoa-dong/_preview-<nhóm>.jpg` để người dùng chọn mẫu (gửi ảnh khi hỏi "có những kiểu kẻ line nào"). `asset` bỏ trống = tự chọn.
 
+> **Phong cách chân thật** (`project.json > style_preset: chan-that`): làm theo [quy tắc chân thật](../edit-video/chan-that.md), mục **Đồ hoạ**.
+
 ## Quy trình
 
 1. **Tìm chỗ neo**: `va gfx-list <ten> --words` → danh sách câu và số `i` của từng từ.

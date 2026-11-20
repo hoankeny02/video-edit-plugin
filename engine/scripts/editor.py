@@ -524,7 +524,9 @@ def make_handler(ed, dist):
                 if path == "/api/goi-y":  # đồ hoạ theo vai trò câu, trả timeline mới (chưa lưu, hoàn tác được)
                     import roles
                     tl = data["timeline"]
-                    picked = roles.apply(ed.p, tl, data.get("muc_do", "vua"))
+                    from styles import load_style
+                    style = load_style(tl.get("style_preset") or ed.p.meta.get("style_preset"))
+                    picked = roles.apply(ed.p, tl, data.get("muc_do") or ("it" if style else "vua"), style)
                     return self.send_json({"timeline": tl, "n": len(picked)})
                 if path == "/api/qa":
                     import qa

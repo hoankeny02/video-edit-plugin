@@ -41,6 +41,7 @@ COMMANDS = {
     "render": ("render.py", [], "dựng video [--preview] [--layer video|broll|overlay|music|sfx]"),
     "studio": ("render.py", ["--studio"], "mở Remotion Studio"),
     "gfx-suggest": ("roles.py", [], "gợi ý đồ hoạ theo vai trò câu: va gfx-suggest <ten> [--muc-do it|vua|nhieu] [--apply]"),
+    "style": ("styles.py", [], "phong cách cả video: va style list | va style <ten> chan-that [--nhac] | --bo"),
     "qa": ("qa.py", [], "chấm điểm kỹ thuật 0–100: va qa <ten> [--fix]"),
     "hoc": ("hoc.py", [], "hồ sơ kênh tự học: va hoc <ten> | --xem | --quen <khoa>"),
     "template": ("template.py", [], "template cả video: va template list|save|apply|delete"),

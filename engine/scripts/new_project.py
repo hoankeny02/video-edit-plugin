@@ -61,6 +61,9 @@ def main():
     for k in ("platform", "length", "style", "goal"):
         if getattr(a, k):
             brief[k] = getattr(a, k)
+    from styles import load_style
+    if a.style and load_style(a.style.strip()):
+        meta["style_preset"] = a.style.strip()  # phong cách có sẵn (va style list), ví dụ chan-that
     meta_file.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     if a.video:

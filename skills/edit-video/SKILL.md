@@ -25,13 +25,14 @@ Dùng AskUserQuestion nếu có, hỏi những gì còn thiếu:
 - **Brand** nào (liệt kê brand trong `brand-kit/`)
 - **Kênh đăng**: TikTok / Reels / Shorts / Facebook
 - **Độ dài mong muốn**: giữ nguyên nhịp / ≤ 60s / ≤ 90s
-- **Phong cách**: theo brand.md / năng động nhiều đồ hoạ / tối giản / theo video mẫu trong `style-refs/`
+- **Phong cách**: theo brand.md / **chân thật — ít dấu hiệu AI** / năng động nhiều đồ hoạ / tối giản / theo video mẫu trong `style-refs/`
 - **Mục tiêu / CTA**: theo dõi / lưu / comment từ khoá / nhắn tin / mua hàng
 - **Đầu vào**: đường dẫn video thô (bắt buộc), kịch bản (nên có), B-roll riêng cho video này (tuỳ chọn).
   Người dùng đưa link Drive thay vì file → nhờ tải về máy (connector không tải được video) rồi đưa đường dẫn.
 - **Chế độ**: duyệt từng bước (mặc định) hay "cứ làm luôn"
 Rồi tạo dự án (chỉ SAO CHÉP file, không đụng file gốc):
 `va new <ten> <video> --brand <b> --ten "<tên có dấu>" [--ct CT-…] --script <file> --broll <thư-mục> --platform <k> --length <giây> --style "<…>" --goal "<…>"`
+Chọn **chân thật** → `--style chan-that` (tự áp thông số cắt, phụ đề, zoom, tiếng, nhạc; đọc [chan-that.md](chan-that.md) và làm theo ở mọi bước). Dự án đã có → `va style <ten> chan-that`.
 Tên dự án: chữ thường không dấu, gạch ngang. `va new` tự cấp **mã việc VD-YYMMDD-NN** (tên thư mục/file trên Drive).
 Việc từ Agent Content → luôn có `--ct`. Dự án đã có → `va status <ten>` và **làm tiếp từ bước dở**.
 Đã nối Drive → hỏi có lưu video thô lên `01 Footage theo việc` không (skill **drive** mục B; làm song song, không chặn dựng).
@@ -73,6 +74,7 @@ Góp ý cần sửa → `va sheet recap <ten> --buoc Sửa --gop-y "…" --trang
   - Cuối cùng đặt `editor.banner` = 1 câu tóm tắt (ví dụ "Claude đã dựng 2 bố cục cho cảnh 3 và 7 — mở Storyboard, xem nhãn ✨"), lưu bằng `timeline_v2.save` để tăng `rev`. Editor đang mở: người dùng tải lại trang.
 
 ## Gu kênh, template, QA tự động
+- **Dự án có phong cách** (`project.json > style_preset`, xem `va status`): đọc file quy tắc tương ứng trong skill này (chan-that → [chan-that.md](chan-that.md)) — quy tắc phong cách **thắng** gợi ý "thêm đồ hoạ cho đỡ trống".
 - **Trước khi dựng:** đọc `brand-kit/<brand>/ho-so-kenh.md` (hồ sơ kênh tự học từ những gì người dùng đã sửa) và làm theo.
 - Bước 4 (motion): có thể chạy `va gfx-suggest <ten> --apply` làm khung đồ hoạ theo vai trò câu rồi chỉnh chữ cho hay; hoặc người dùng chọn template: `va template apply <ten> <id>` rồi viết lại ô chữ theo `work/template-fit.md`.
 - Bước 6 (QA): chạy `va qa <ten> --fix` trước (lỗi kỹ thuật, tự sửa an toàn), rồi mới gọi subagent video-qa.

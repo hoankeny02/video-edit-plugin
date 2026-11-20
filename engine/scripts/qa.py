@@ -45,14 +45,16 @@ def check(p, tl):
     def add(muc, code, msg, t=None, fix=None, gid=None):
         issues.append({"muc": muc, "code": code, "msg": msg, "t": round(t, 2) if t is not None else None, "fix": fix, "id": gid})
 
+    from styles import load_style
+    st = load_style(tl.get("style_preset") or p.meta.get("style_preset"))
     busy = sorted([(g["start"], g["end"]) for g in rtl.get("graphics", [])] + [(b["start"], b["end"]) for b in rtl.get("broll", [])])
-    # 1. mở đầu
-    if not any(a < 2.0 for a, _ in busy):
+    # 1. mở đầu (phong cách chân thật: không ép thêm đồ hoạ cho "đỡ trống")
+    if not st and not any(a < 2.0 for a, _ in busy):
         add("canh-bao", "mo-dau", "2 giây đầu chưa có chữ / đồ hoạ nào để giữ người xem", 0, fix="hook")
     # 2. đoạn chết
     t = 0.0
     for a, b in busy + [(dur, dur)]:
-        if a - t > DEAD:
+        if a - t > DEAD and not st:
             add("canh-bao", "doan-trong", f"{a - t:.0f} giây không có gì xảy ra ({fmt_time(t)}–{fmt_time(a)})", t + (a - t) / 2, fix="zoom")
             issues[-1]["range"] = [round(t, 2), round(a, 2)]
         t = max(t, b)
@@ -112,6 +114,26 @@ def check(p, tl):
         for g in rtl.get("graphics", []):
             if g["type"] in ("TitlePop", "SectionTitle") and g["props"].get("uppercase", True) and not raw.get(g["id"], {}).get("locked"):
                 add("canh-bao", "caplock", "Tiêu đề đang viết HOA (brand quy định viết thường như câu)", g["start"], fix="nocaps", gid=g["id"])
+    # 9b. phong cách (chan-that): đếm hiệu ứng vượt giới hạn — dấu hiệu "video AI"
+    if st:
+        lim, gs = st.get("gioi_han") or {}, rtl.get("graphics", [])
+        trans = [g for g in gs if g["type"] in set(st.get("chuyen_canh") or [])]
+        if len(trans) > lim.get("chuyen_canh", 0):
+            add("canh-bao", "pc-chuyen-canh", f"{len(trans)} chuyển cảnh hiệu ứng — phong cách chân thật dùng cắt thẳng", trans[0]["start"], fix="pc-bo-cam")
+        cam = [g for g in gs if g["type"] in set(st.get("cam_do_hoa") or []) and g not in trans]
+        if cam:
+            add("canh-bao", "pc-cam", f"{len(cam)} đồ hoạ kiểu template ({', '.join(sorted({g['type'] for g in cam}))})", cam[0]["start"], fix="pc-bo-cam")
+        zp = [g for g in gs if g["type"] == "ZoomPunch"]
+        if len(zp) > lim.get("zoom_nhan", 3):
+            add("canh-bao", "pc-zoom", f"{len(zp)} zoom nhấn (tối đa {lim['zoom_nhan']}, chỉ ở ý quan trọng)", zp[0]["start"])
+        other = [g for g in gs if g["type"] not in ("ZoomPunch",) and g not in trans and g not in cam]
+        if len(other) > lim.get("do_hoa", 4):
+            add("canh-bao", "pc-do-hoa", f"{len(other)} đồ hoạ (tối đa {lim['do_hoa']}) — bỏ cái nào bỏ đi vẫn hiểu", other[0]["start"])
+        ev = rtl.get("sfx_events", [])
+        if len(ev) > (st.get("sfx") or {}).get("toi_da", 2):
+            add("canh-bao", "pc-sfx", f"{len(ev)} tiếng hiệu ứng (tối đa {st['sfx']['toi_da']})", ev[0]["start"], fix="sfx-thin")
+        if rbrand.get("captions", {}).get("uppercase"):
+            add("canh-bao", "pc-caps", "Phụ đề viết HOA", None)
     # 10. độ dài
     want = (p.meta.get("brief") or {}).get("length")
     if want and dur > want * 1.2:
@@ -183,6 +205,13 @@ def fix(p, tl, issues, rtl):
         elif f == "music":
             tl.setdefault("audio", {})["music"] = round((tl.get("audio") or {}).get("music", 1) * 0.6, 2)
             done.append("Hạ nhạc nền")
+        elif f == "pc-bo-cam" and not any("kiểu template" in x for x in done):
+            from styles import load_style
+            st = load_style(tl.get("style_preset") or p.meta.get("style_preset")) or {}
+            bad = set(st.get("cam_do_hoa") or []) | set(st.get("chuyen_canh") or [])
+            n0 = len(gs)
+            gs[:] = [g for g in gs if g["type"] not in bad or g.get("edited") or g.get("locked")]
+            done.append(f"Bỏ {n0 - len(gs)} chuyển cảnh / đồ hoạ kiểu template")
         elif f == "nocaps":
             g = next((x for x in gs if x["id"] == i["id"]), None)
             if g:
