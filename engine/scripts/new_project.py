@@ -9,6 +9,7 @@ Mỗi dự án có mã việc VD-YYMMDD-NN (tự cấp, không đổi) — dùng
 """
 import argparse
 import json
+import re
 import shutil
 from datetime import date
 from pathlib import Path
@@ -25,8 +26,9 @@ def next_video_id():
             v = json.loads(f.read_text(encoding="utf-8")).get("video_id", "")
         except (json.JSONDecodeError, OSError):
             continue
-        if v.startswith(prefix):
-            used.add(int(v[len(prefix):] or 0))
+        m = re.match(r"\d+", v[len(prefix):]) if v.startswith(prefix) else None
+        if m:  # bỏ hậu tố của biến thể (VD-…-04-H1 → 04)
+            used.add(int(m.group()))
     return f"{prefix}{(max(used) + 1 if used else 1):02d}"
 
 

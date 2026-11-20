@@ -196,6 +196,13 @@ def main():
     plan = {"settings": cfg, "duration": dur, "duration_after": round(kept, 2),
             "sentences": sent_map, "cuts": cuts,
             "word_labels": [{"i": w["i"], "w": w["w"], "label": label[k]} for k, w in enumerate(words)]}
+    ref_wps = (st or {}).get("nhip_noi_tu_giay")
+    if ref_wps and kept > 5:  # phong cách học được: người nói chậm hơn video mẫu rõ rệt → tăng tốc nhẹ (tối đa 15%)
+        mine = sum(1 for k in range(len(words)) if label[k] == "keep") / kept
+        ratio = ref_wps / mine if mine else 1
+        if ratio > 1.05:
+            plan["speed"] = round(min(1.15, ratio), 2)
+            print(f"Nhịp nói {mine:.2f} từ/giây, video mẫu {ref_wps} → tăng tốc ×{plan['speed']}.")
     p.write_json("work/cut-plan.json", plan)
 
     md = [f"# Đề xuất cắt — {p.name}", "",

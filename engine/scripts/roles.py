@@ -189,6 +189,8 @@ def suggest(tl, brand, muc_do="vua", resolved=None, style=None):
     cap = max(1, round(dens * total / 60))
     if style:  # phong cách chân thật: trần số đồ hoạ cả video, kể cả mở đầu / kêu gọi
         cap = min(cap, (style.get("gioi_han") or {}).get("do_hoa", cap))
+        if style.get("do_hoa_moi_phut") is not None:  # phong cách học được: mật độ theo phút của video mẫu
+            cap = min(cap, max(1, round(style["do_hoa_moi_phut"] * total / 60)))
     busy = []  # khoảng đã có đồ hoạ / B-roll (giữ phần người dùng)
     for g in (resolved or {}).get("graphics", []):
         busy.append((g["start"], g["end"]))
@@ -296,7 +298,7 @@ def main():
     tl = p.read_json("work/timeline.json")
     from styles import load_style
     style = load_style((tl or {}).get("style_preset") or p.meta.get("style_preset"))
-    a.muc_do = a.muc_do or ("it" if style else "vua")
+    a.muc_do = a.muc_do or ((style.get("muc_do") or "it") if style else "vua")
     if not tl or not tl.get("words"):
         from common import die
         die("Dự án chưa có timeline (chạy cắt + apply-cuts trước).")

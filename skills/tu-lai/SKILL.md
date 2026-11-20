@@ -10,13 +10,14 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va`. Chạy trong thư mục studio.
 
 ## A. Một video
 1. Hỏi gộp 1 lần (nếu chưa rõ): brand, có dùng template nào không (`va template list`), mật độ đồ hoạ (ít / vừa / nhiều),
-   phong cách **chân thật — ít dấu hiệu AI** không (→ thêm `--style chan-that`, mật độ tự về ít; xem [quy tắc](../edit-video/chan-that.md)).
+   phong cách **chân thật — ít dấu hiệu AI** không (→ thêm `--style chan-that`, mật độ tự về ít; xem [quy tắc](../edit-video/chan-that.md)),
+   hay phong cách đã học từ video mẫu (`va style list` → `--style <id>`, mật độ theo phong cách; học mới: skill **hoc-style**).
 2. Chạy **nền**: `va autopilot <đường-dẫn-video> --brand <b> [--ten "Tên"] [--template <id>] [--muc-do vua] [--style chan-that]`
    (hoặc tên dự án đã có thay cho đường dẫn). ~1,5–2 phút cho clip 1 phút + thời gian chép lời.
 3. Xong: đọc `projects/<ten>/work/autopilot.json` + `work/qa.md`. Với đồ hoạ tự thêm (`auto_role` trong timeline) — **đọc lại chữ**,
    viết lại cho gọn/đúng ý nếu vụng (chữ máy lấy từ lời nói, có thể dài hoặc lủng củng), giữ viết thường như câu; lưu bằng `timeline_v2.save`.
    Có template → làm theo `work/template-fit.md` (viết lại từng ô chữ theo câu đang nói).
-4. Mở editor (skill **editor**) để người dùng xem / chỉnh. Bản cuối chỉ xuất khi người dùng duyệt (Bàn giao trong editor).
+4. Báo kèm `va bien-lai <ten>` (thời gian máy + token ước tính). Mở editor (skill **editor**) để người dùng xem / chỉnh. Bản cuối chỉ xuất khi người dùng duyệt (Bàn giao trong editor).
 
 ## B. Thư mục thả video
 - `va watch --brand <b> [--template <id>] [--muc-do vua]` chạy **nền** (để mở). Thư mục mặc định `~/Movies/RBL Video/Thả video vào đây`

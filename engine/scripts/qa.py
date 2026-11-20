@@ -66,8 +66,8 @@ def check(p, tl):
         y = g["props"].get("y")
         if g["type"] not in TEXTY or not isinstance(y, (int, float)) or g.get("hideCaptions") and g["type"] in ("TitlePop", "CTA"):
             continue
-        st = out_to_src(rtl, (g["start"] + g["end"]) / 2)
-        f = face_at(faces, st) if st is not None else None
+        src_t = out_to_src(rtl, (g["start"] + g["end"]) / 2)
+        f = face_at(faces, src_t) if src_t is not None else None
         if f and f["y"] + 0.03 < y < f["y"] + f["h"] - 0.03:
             r = raw.get(g["id"], {})
             add("loi", "che-mat", f"{g['type']} đè lên mặt người nói", g["start"], fix=None if r.get("edited") or r.get("locked") else "dodge", gid=g["id"])
@@ -119,7 +119,7 @@ def check(p, tl):
         lim, gs = st.get("gioi_han") or {}, rtl.get("graphics", [])
         trans = [g for g in gs if g["type"] in set(st.get("chuyen_canh") or [])]
         if len(trans) > lim.get("chuyen_canh", 0):
-            add("canh-bao", "pc-chuyen-canh", f"{len(trans)} chuyển cảnh hiệu ứng — phong cách chân thật dùng cắt thẳng", trans[0]["start"], fix="pc-bo-cam")
+            add("canh-bao", "pc-chuyen-canh", f"{len(trans)} chuyển cảnh hiệu ứng (phong cách {st.get('ten', '')}: tối đa {lim.get('chuyen_canh', 0)})", trans[0]["start"], fix="pc-bo-cam")
         cam = [g for g in gs if g["type"] in set(st.get("cam_do_hoa") or []) and g not in trans]
         if cam:
             add("canh-bao", "pc-cam", f"{len(cam)} đồ hoạ kiểu template ({', '.join(sorted({g['type'] for g in cam}))})", cam[0]["start"], fix="pc-bo-cam")
@@ -127,12 +127,15 @@ def check(p, tl):
         if len(zp) > lim.get("zoom_nhan", 3):
             add("canh-bao", "pc-zoom", f"{len(zp)} zoom nhấn (tối đa {lim['zoom_nhan']}, chỉ ở ý quan trọng)", zp[0]["start"])
         other = [g for g in gs if g["type"] not in ("ZoomPunch",) and g not in trans and g not in cam]
-        if len(other) > lim.get("do_hoa", 4):
-            add("canh-bao", "pc-do-hoa", f"{len(other)} đồ hoạ (tối đa {lim['do_hoa']}) — bỏ cái nào bỏ đi vẫn hiểu", other[0]["start"])
+        max_dh = lim.get("do_hoa", 4)
+        if st.get("do_hoa_moi_phut") is not None:
+            max_dh = min(max_dh, max(1, round(st["do_hoa_moi_phut"] * dur / 60)) + 1)
+        if len(other) > max_dh:
+            add("canh-bao", "pc-do-hoa", f"{len(other)} đồ hoạ (phong cách {st.get('ten', '')}: tối đa {max_dh}) — bỏ cái nào bỏ đi vẫn hiểu", other[0]["start"])
         ev = rtl.get("sfx_events", [])
         if len(ev) > (st.get("sfx") or {}).get("toi_da", 2):
             add("canh-bao", "pc-sfx", f"{len(ev)} tiếng hiệu ứng (tối đa {st['sfx']['toi_da']})", ev[0]["start"], fix="sfx-thin")
-        if rbrand.get("captions", {}).get("uppercase"):
+        if rbrand.get("captions", {}).get("uppercase") and not (st.get("captions_override") or {}).get("uppercase"):
             add("canh-bao", "pc-caps", "Phụ đề viết HOA", None)
     # 10. độ dài
     want = (p.meta.get("brief") or {}).get("length")
@@ -194,13 +197,13 @@ def fix(p, tl, issues, rtl):
         elif f == "sfx-thin":
             last = -9
             for g in sorted(gs, key=lambda g: next((r["start"] for r in rtl["graphics"] if r["id"] == g["id"]), 0)):
-                st = next((r["start"] for r in rtl["graphics"] if r["id"] == g["id"]), None)
-                if st is None:
+                g_at = next((r["start"] for r in rtl["graphics"] if r["id"] == g["id"]), None)
+                if g_at is None:
                     continue
-                if st - last < 2.0 and not g.get("edited"):
+                if g_at - last < 2.0 and not g.get("edited"):
                     g["sfx"] = None
                 else:
-                    last = st
+                    last = g_at
             done.append("Bớt tiếng hiệu ứng dày")
         elif f == "music":
             tl.setdefault("audio", {})["music"] = round((tl.get("audio") or {}).get("music", 1) * 0.6, 2)

@@ -269,6 +269,23 @@ def fmt_time(t):
     return f"{int(m):02d}:{s:05.2f}"
 
 
+TIME_LOG = "work/thoi-gian.jsonl"  # mỗi dòng = 1 lệnh va đã chạy trên dự án (cho va bien-lai)
+
+
+def log_time(project_dir, lenh, bat_dau, giay, ok=True, **extra):
+    """Ghi thời gian máy chạy 1 lệnh vào dự án. Không bao giờ làm hỏng lệnh chính."""
+    try:
+        f = Path(project_dir) / TIME_LOG
+        f.parent.mkdir(parents=True, exist_ok=True)
+        from datetime import datetime
+        row = {"lenh": lenh, "bat_dau": datetime.fromtimestamp(bat_dau).isoformat(timespec="seconds"),
+               "giay": round(giay, 2), "ok": bool(ok), **extra}
+        with open(f, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def remotion_dir():
     """Remotion chạy trong RUNTIME (có node_modules). Mỗi lần dùng: chép code mới nhất từ plugin sang;
     package.json đổi (plugin cập nhật thư viện) thì tự cài lại."""

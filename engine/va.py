@@ -57,6 +57,10 @@ COMMANDS = {
     "carousel-text": ("carousel.py", ["text"], "in lời thoại để viết carousel"),
     "carousel": ("carousel.py", ["build"], "dựng carousel PNG"),
     "analyze-ref": ("analyze_reference.py", [], "phân tích video mẫu: va analyze-ref <video> --brand <b>"),
+    "style-hoc": ("style_hoc.py", [], "học phong cách từ 3–5 video mẫu: va style-hoc phan-tich <id> <video…> --brand <b> | kiem <id> | list"),
+    "hook": ("hook.py", [], "biến thể hook: va hook <ten> --de-xuat | --tao 1,3,4 [--giu-cho-cu] [--render]"),
+    "so-sanh": ("so_sanh.py", [], "video trước/sau (gốc vs bản dựng) để khoe kết quả: va so-sanh <ten> [--kieu canh|noi]"),
+    "bien-lai": ("bien_lai.py", [], "biên lai 1 video: thời gian máy từng bước + token Claude ước tính: va bien-lai <ten>"),
     "make-test": ("make_test_video.py", [], "tạo video test (chỉ Mac)"),
 }
 
@@ -69,9 +73,43 @@ def main():
         for k, (_, _, d) in COMMANDS.items():
             print(f"  va {k:<14} {d}")
         sys.exit(0 if len(sys.argv) < 2 else 1)
-    script, extra, _ = COMMANDS[sys.argv[1]]
-    sys.argv = [str(SCRIPTS / script), *extra, *sys.argv[2:]]
-    runpy.run_path(str(SCRIPTS / script), run_name="__main__")
+    cmd = sys.argv[1]
+    script, extra, _ = COMMANDS[cmd]
+    args = sys.argv[2:]
+    sys.argv = [str(SCRIPTS / script), *extra, *args]
+    if cmd in NO_TIME_LOG:
+        runpy.run_path(str(SCRIPTS / script), run_name="__main__")
+        return
+    import time
+    t0, ok = time.time(), False
+    try:
+        runpy.run_path(str(SCRIPTS / script), run_name="__main__")
+        ok = True
+    except SystemExit as e:
+        ok = e.code in (0, None)
+        raise
+    finally:
+        _log(cmd, args, t0, time.time() - t0, ok)
+
+
+# lệnh mở giao diện / chạy mãi / không gắn dự án → không tính vào biên lai (autopilot tự ghi phần của nó)
+NO_TIME_LOG = {"doctor", "studio-init", "brand-new", "brand-colors", "status", "studio", "editor", "watch", "autopilot",
+               "bien-lai", "fx-list", "gfx-gallery", "template", "style-hoc", "make-test", "drive", "sheet", "loc-source"}
+
+
+def _log(cmd, args, t0, secs, ok):
+    """Lệnh có tên dự án (tham số đầu tiên không phải cờ) → ghi thời gian vào projects/<ten>/work/thoi-gian.jsonl."""
+    try:
+        from common import find_studio, log_time
+        st = find_studio()
+        name = next((a for a in args if not a.startswith("-")), None)
+        if not st or not name or "/" in name or "\\" in name:
+            return
+        d = st / "projects" / name
+        if d.is_dir():
+            log_time(d, cmd, t0, secs, ok)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 if __name__ == "__main__":

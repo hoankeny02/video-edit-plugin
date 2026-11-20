@@ -19,13 +19,45 @@ from common import Project, die, info  # noqa: E402
 STYLES_DIR = Path(__file__).resolve().parent.parent / "styles"
 
 
-def load_style(sid):
+def find_style_file(sid, brand=None):
+    """Phong cách có sẵn (engine/styles) trước, rồi phong cách học được của brand (brand-kit/<b>/styles/<id>.json)."""
     if not sid:
         return None
     f = STYLES_DIR / f"{sid}.json"
-    if not f.exists():
+    if f.exists():
+        return f
+    from common import find_studio
+    st = find_studio()
+    if not st:
         return None
-    return json.loads(f.read_text(encoding="utf-8"))
+    kits = [st / "brand-kit" / brand] if brand else sorted((st / "brand-kit").glob("*"))
+    for k in kits:
+        f = k / "styles" / f"{sid}.json"
+        if f.exists():
+            return f
+    return None
+
+
+def load_style(sid, brand=None):
+    f = find_style_file(sid, brand)
+    return json.loads(f.read_text(encoding="utf-8")) if f else None
+
+
+def all_styles(brand=None):
+    """[(style, nguồn)] — nguồn = "co-san" hoặc tên brand."""
+    out = [(json.loads(f.read_text(encoding="utf-8")), "co-san") for f in sorted(STYLES_DIR.glob("*.json"))]
+    from common import find_studio
+    st = find_studio()
+    if st:
+        for k in sorted((st / "brand-kit").glob("*")):
+            if brand and k.name != brand:
+                continue
+            for f in sorted((k / "styles").glob("*.json")) if (k / "styles").exists() else []:
+                try:
+                    out.append((json.loads(f.read_text(encoding="utf-8")), k.name))
+                except json.JSONDecodeError:
+                    pass
+    return out
 
 
 def project_style(p):
@@ -53,6 +85,8 @@ def apply_to_timeline(tl, st, brand, keep_music=False):
                  "volume": min(base.get("volume", 0.5), s.get("volume", 0.35))}
     if not keep_music and "music" in st:
         tl["music"] = st["music"]
+    if st.get("audio"):  # phong cách học được: âm lượng nhạc so với brand
+        tl["audio"] = {**(tl.get("audio") or {}), **st["audio"]}
     elif keep_music and tl.get("music") is None:
         tl.pop("music", None)
     tl["style_preset"] = st["id"]
@@ -75,9 +109,8 @@ def main():
     ap.add_argument("--bo", action="store_true", help="bỏ phong cách")
     a = ap.parse_args()
     if a.project in (None, "list"):
-        for f in sorted(STYLES_DIR.glob("*.json")):
-            st = json.loads(f.read_text(encoding="utf-8"))
-            print(f"  {st['id']:<12} {st['ten']} — {st['mo_ta']}")
+        for st, src in all_styles():
+            print(f"  {st['id']:<20} {src:<8} {st['ten']} — {st.get('mo_ta', '')}" + ("  (nháp)" if st.get("can_dien") else ""))
         return
     p = Project(a.project)
     meta = p.meta
@@ -88,6 +121,9 @@ def main():
         st = load_style(a.style or meta.get("style_preset"))
         if not st:
             die(f"Không có phong cách '{a.style}'. Xem: va style list")
+        if st.get("can_dien"):
+            die(f"Phong cách '{st['id']}' còn là bản nháp (chưa điền {', '.join(st['can_dien'])}). "
+                f"Điền xong chạy va style-hoc kiem {st['id']}.")
         meta["style_preset"] = st["id"]
     p.write_json("project.json", meta)
     tf = p.work / "timeline.json"
@@ -98,11 +134,13 @@ def main():
         save(p.work, tl)
         info("✅ Đã áp vào timeline (phụ đề, zoom, tiếng hiệu ứng, nhạc) — dựng lại để xem.")
     if st:
-        g = st["gioi_han"]
+        g, c = st.get("gioi_han") or {}, st.get("cut") or {}
+        dh = f"~{st['do_hoa_moi_phut']}/phút" if st.get("do_hoa_moi_phut") is not None else f"≤ {g.get('do_hoa')}"
         info(f"✅ {p.name}: phong cách {st['ten']}.\n"
-             f"   Cắt vấp: giữ lặng ≤ {st['cut']['silence_max']}s, đệm {st['cut']['pad']}s, giữ từ đệm ngắn.\n"
-             f"   Giới hạn: đồ hoạ ≤ {g['do_hoa']}, zoom nhấn ≤ {g['zoom_nhan']}, chuyển cảnh {g['chuyen_canh']}, "
-             f"tiếng pop ≤ {st['sfx']['toi_da']}. va qa sẽ báo khi vượt.")
+             + (f"   Cắt vấp: giữ lặng ≤ {c['silence_max']}s, đệm {c.get('pad')}s"
+                + (", giữ từ đệm ngắn" if c.get("giu_tu_dem") else "") + ".\n" if c.get("silence_max") else "")
+             + f"   Giới hạn: đồ hoạ {dh}, zoom nhấn ≤ {g.get('zoom_nhan', 3)}, chuyển cảnh {g.get('chuyen_canh', 0)}, "
+             f"tiếng hiệu ứng ≤ {(st.get('sfx') or {}).get('toi_da', 2)}. va qa sẽ báo khi vượt.")
     else:
         info(f"✅ {p.name}: đã bỏ phong cách, dựng theo brand.")
 

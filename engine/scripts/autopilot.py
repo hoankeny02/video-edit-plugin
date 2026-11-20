@@ -22,7 +22,7 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
-from common import ENGINE, Project, die, info, projects_dir, studio
+from common import ENGINE, Project, die, info, log_time, projects_dir, studio
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv"}
 DEFAULT_DIR = Path.home() / "Movies" / "RBL Video" / "Thả video vào đây"
@@ -50,6 +50,7 @@ def run_va(args, log):
 
 def autopilot(src, brand=None, ten=None, template=None, muc_do="vua", render=True, status=None, style=None):
     log, st = [], {"buoc": [], "bat_dau": time.strftime("%Y-%m-%d %H:%M:%S")}
+    t0 = time.time()
 
     def step(name):
         st["buoc"].append({"ten": name, "luc": time.strftime("%H:%M:%S")})
@@ -74,7 +75,8 @@ def autopilot(src, brand=None, ten=None, template=None, muc_do="vua", render=Tru
     if style and p.meta.get("style_preset") != style:
         run_va(["style", name, style], log)
     if p.meta.get("style_preset"):
-        muc_do = "it"
+        from styles import load_style
+        muc_do = (load_style(p.meta["style_preset"]) or {}).get("muc_do") or "it"
     stf = p.work / "autopilot.json"
 
     def save_status():
@@ -134,11 +136,13 @@ def autopilot(src, brand=None, ten=None, template=None, muc_do="vua", render=Tru
         st["dang"] = None
         save_status()
         info(f"✅ Tự lái xong {name}: QA {score}/100 · mở editor để chỉnh: va editor {name}")
+        log_time(p.dir, "autopilot", t0, time.time() - t0, True, bao_gom_con=True)
         return name, st
     except Exception as e:  # noqa: BLE001
         st["loi"] = str(e)[-1200:]
         st["log"] = log[-5:]
         save_status()
+        log_time(p.dir, "autopilot", t0, time.time() - t0, False, bao_gom_con=True)
         raise
 
 
