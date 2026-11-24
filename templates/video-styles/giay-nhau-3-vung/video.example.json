@@ -1,0 +1,62 @@
+{
+  "_ghi_chu": "Ví dụ: video 'Nghiên cứu thị trường bằng AI' (1:52). Mốc tính bằng giây trên timeline đã ghép. File media đặt trong remotion/public/: speaker.mp4 (người nói 16:9, cùng timeline), voice.wav, các scr-*.mp4 (màn hình đã crop), giay-nhau.png, tiếng hiệu ứng.",
+  "duration": 112.0,
+  "blocks": [
+    {"kind": "speaker", "s": 0, "e": 11.62},
+    {"kind": "dg", "s": 11.62, "e": 20.32, "id": "nguon"},
+    {"kind": "speaker", "s": 20.32, "e": 27.9},
+    {"kind": "screen", "s": 27.9, "e": 33.1, "src": "scr-4a.mp4", "w": 1078, "h": 1200, "enter": true},
+    {"kind": "screen", "s": 33.1, "e": 36.28, "src": "scr-4b1.mp4", "w": 1400, "h": 792, "marks": [{"s": 33.6, "e": 36.28, "l": 2, "t": 60, "w": 96, "h": 26}]},
+    {"kind": "screen", "s": 36.28, "e": 38.7, "src": "scr-4b2.mp4", "w": 1018, "h": 1200},
+    {"kind": "screen", "s": 38.7, "e": 43.28, "src": "scr-4c.mp4", "w": 1582, "h": 1200, "marks": [{"s": 39.4, "e": 43.28, "l": 1, "t": 12, "w": 26, "h": 8}]},
+    {"kind": "dg", "s": 43.28, "e": 58.82, "id": "co-che"},
+    {"kind": "speaker", "s": 58.82, "e": 61.88},
+    {"kind": "screen", "s": 61.88, "e": 70.76, "src": "scr-7a.mp4", "w": 1608, "h": 1200, "enter": true},
+    {"kind": "screen", "s": 70.76, "e": 76.34, "src": "scr-7b.mp4", "w": 1078, "h": 1200},
+    {"kind": "screen", "s": 76.34, "e": 84.1, "src": "scr-7c.mp4", "w": 978, "h": 1200, "marks": [{"s": 77.2, "e": 84.1, "l": 2, "t": 9, "w": 96, "h": 45}]},
+    {"kind": "screen", "s": 84.1, "e": 90.06, "src": "scr-7d.mp4", "w": 1078, "h": 1200},
+    {"kind": "screen", "s": 90.06, "e": 94.7, "src": "scr-7e.mp4", "w": 978, "h": 1092, "marks": [{"s": 91.0, "e": 94.7, "l": 70, "t": 8, "w": 28, "h": 52}]},
+    {"kind": "dg", "s": 94.7, "e": 100.0, "id": "so-sanh"},
+    {"kind": "dg", "s": 100.0, "e": 112.0, "id": "3-buoc"}
+  ],
+  "tops": [
+    {"s": 0, "e": 5, "small": "", "big": "Nghiên cứu thị trường|*bằng AI*", "title": true},
+    {"s": 5, "e": 11.62, "small": "Doanh nghiệp nhỏ", "big": "Không có tiền mua *báo cáo*?"},
+    {"s": 11.62, "e": 20.32, "small": "", "big": "Dữ liệu nằm sẵn ở đây"},
+    {"s": 20.32, "e": 27.9, "small": "", "big": "Claude vào được cả *thư viện quảng cáo*"},
+    {"s": 27.9, "e": 33.1, "small": "Làm thử", "big": "Vào thư viện quảng cáo Meta"},
+    {"s": 33.1, "e": 38.7, "small": "Làm thử", "big": "Gõ câu lệnh cho Claude"},
+    {"s": 38.7, "e": 43.28, "small": "Làm thử", "big": "Đối thủ nào đang *chạy ads*?"},
+    {"s": 43.28, "e": 58.82, "small": "", "big": "Nó làm gì trên máy bạn?"},
+    {"s": 58.82, "e": 61.88, "small": "So sánh", "big": "Cùng *1 câu lệnh*"},
+    {"s": 61.88, "e": 70.76, "small": "1/3", "big": "Claude bản chat"},
+    {"s": 70.76, "e": 84.1, "small": "2/3", "big": "Claude Extension"},
+    {"s": 84.1, "e": 90.06, "small": "3/3", "big": "ChatGPT"},
+    {"s": 90.06, "e": 94.7, "small": "Claude Extension", "big": "Có cả *link* và *follow*"},
+    {"s": 94.7, "e": 100.0, "small": "", "big": "Khác nhau *chỗ nào*?"},
+    {"s": 100.0, "e": 112.0, "small": "", "big": "Làm thử ngay *3 bước*"}
+  ],
+  "diagrams": {
+    "nguon": {"type": "hub", "centerAt": 11.8, "items": [
+      {"at": 12.48, "logo": "facebook", "label": "Facebook"},
+      {"at": 13.84, "logo": "threads", "label": "Threads"},
+      {"at": 16.44, "logo": "maps", "label": "Google Maps"},
+      {"at": 19.4, "logo": "target", "label": "Fanpage đối thủ"}]},
+    "co-che": {"type": "pipeline", "startAt": 43.5, "capture": {"at": 50.16, "label": "chụp màn hình"}, "ai": {"at": 52.0, "label": "AI tổng hợp"}, "resultAt": 55.2},
+    "so-sanh": {"type": "compare", "left": {"at": 94.75, "title": "Chat thường", "rows": 3, "note": "vài quán"}, "right": {"at": 95.4, "title": "Claude Extension", "rows": 9, "note": "gần đủ, có link + follow"}},
+    "3-buoc": {"type": "steps", "items": [
+      {"at": 102.58, "icon": "download", "label": "Cài extension"},
+      {"at": 104.4, "icon": "page", "label": "Mở trang"},
+      {"at": 106.84, "icon": "type", "label": "Gõ yêu cầu"}]}
+  },
+  "sfx": [
+    {"at": 5.0, "src": "pop.mp3", "vol": 0.45},
+    {"at": 12.48, "src": "pop.mp3", "vol": 0.4},
+    {"at": 27.9, "src": "transition-soft.mp3", "vol": 0.3},
+    {"at": 34.6, "src": "keyboard.mp3", "vol": 0.22, "dur": 1.4},
+    {"at": 50.16, "src": "click-camera.mp3", "vol": 0.4},
+    {"at": 61.88, "src": "transition-soft.mp3", "vol": 0.3},
+    {"at": 94.7, "src": "pop.mp3", "vol": 0.45},
+    {"at": 100.0, "src": "pop.mp3", "vol": 0.45}
+  ]
+}
