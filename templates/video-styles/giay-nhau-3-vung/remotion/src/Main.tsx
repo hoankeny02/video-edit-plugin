@@ -25,8 +25,9 @@ const kwStyle = (): React.CSSProperties => ({background: C.pink, color: '#fff', 
 type Mark = {s: number; e: number; l: number; t: number; w: number; h: number};
 type Block =
 	| {kind: 'speaker'; s: number; e: number}
-	| {kind: 'screen'; s: number; e: number; src: string; w: number; h: number; marks?: Mark[]; enter?: boolean}
-	| {kind: 'dg'; s: number; e: number; id: string};
+	| {kind: 'screen'; s: number; e: number; src: string; w: number; h: number; marks?: Mark[]; enter?: boolean; from?: number; tag?: string}
+	| {kind: 'dg'; s: number; e: number; id: string}
+	| {kind: 'cta'; s: number; e: number; big: string; small?: string};
 const BLOCKS: Block[] = (V as any).blocks;
 const TOPS: {s: number; e: number; small: string; big: string; title?: boolean}[] = (V as any).tops;
 const SFX: {at: number; src: string; vol: number; dur?: number}[] = (V as any).sfx || [];
@@ -94,10 +95,12 @@ const MarkBox: React.FC<{m: Mark}> = ({m}) => {
 
 const Screen: React.FC<{b: Extract<Block, {kind: 'screen'}>}> = ({b}) => {
 	const k = Math.min(994 / b.w, 864 / b.h);
+	// nhãn đặt trong khung màn hình, góc trên trái
 	const w = Math.round(b.w * k), h = Math.round(b.h * k);
 	return (
 		<div style={{position: 'relative', width: w, height: h, borderRadius: 16, overflow: 'hidden', background: '#fff', boxShadow: `0 0 0 2px ${C.line}`}}>
-			<OffthreadVideo src={staticFile(b.src)} muted style={{width: '100%', height: '100%'}} />
+			<OffthreadVideo src={staticFile(b.src)} startFrom={F(b.from || 0)} muted style={{width: '100%', height: '100%'}} />
+			{b.tag && <div style={{position: 'absolute', left: 18, top: 18, background: C.purple, color: '#fff', fontWeight: 800, fontSize: 34, padding: '8px 20px', borderRadius: 12}}>{b.tag}</div>}
 			{(b.marks || []).map((m, i) => <MarkBox key={i} m={m} />)}
 		</div>
 	);
@@ -161,7 +164,10 @@ const Arrow: React.FC<{at: number; h?: number}> = ({at, h = 90}) => {
 	);
 };
 
-const LOGOS: Record<string, () => JSX.Element> = {facebook: LogoFB, threads: LogoThreads, maps: LogoMaps, target: LogoRival};
+const LogoAds = () => (
+	<BrandTile bg="#0866FF"><svg width="96" height="96" viewBox="0 0 48 48" fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round"><path d="M8 30 C8 18 14 14 18 14 C24 14 28 34 34 34 C38 34 40 30 40 26 C40 20 36 14 30 14 C24 14 20 34 14 34 C10 34 8 32 8 30 Z" /></svg></BrandTile>
+);
+const LOGOS: Record<string, () => JSX.Element> = {facebook: LogoFB, threads: LogoThreads, maps: LogoMaps, target: LogoRival, ads: LogoAds};
 const ICONS: Record<string, () => JSX.Element> = {cursor: IconCursor, keys: IconKeys, camera: IconCamera, spark: IconSpark, download: IconDownload, page: IconPage, type: IconType};
 const LetterTile: React.FC<{t: string}> = ({t}) => <BrandTile bg={C.purple}><span style={{fontWeight: 900, fontSize: 80, color: '#fff'}}>{t.slice(0, 1).toUpperCase()}</span></BrandTile>;
 
@@ -169,8 +175,8 @@ const LetterTile: React.FC<{t: string}> = ({t}) => <BrandTile bg={C.purple}><spa
 // {"type":"hub","centerAt":11.8,"items":[{"at":12.5,"logo":"facebook","label":"Facebook"}, ...]}
 const Hub: React.FC<{d: any}> = ({d}) => {
 	const f = useCurrentFrame();
-	const R = 330, cx = 450, cy = 430, n = d.items.length;
-	const items = d.items.map((it: any, i: number) => ({...it, a: n === 4 ? [-135, -45, 135, 45][i] : -90 + (360 / n) * i}));
+	const n = d.items.length, R = n === 5 ? 320 : 330, cx = 450, cy = n === 5 ? 380 : 430;
+	const items = d.items.map((it: any, i: number) => ({...it, a: n === 4 ? [-135, -45, 135, 45][i] : n === 5 ? [-145, -35, 155, 25, 90][i] : -90 + (360 / n) * i}));
 	return (
 		<div style={{position: 'relative', width: 900, height: 860}}>
 			<svg width="900" height="860" style={{position: 'absolute', inset: 0}}>
@@ -294,10 +300,43 @@ const Steps: React.FC<{d: any}> = ({d}) => {
 	);
 };
 
+// Kiểu "swap": cách cũ (gạch đi) → cách mới
+// {"type":"swap","a":{"at":24.9,"label":"Báo cáo thị trường","tag":"đắt"},"strikeAt":25.9,"b":{"at":28.4,"label":"Nguồn công khai","tag":"miễn phí"}}
+const SwapCard: React.FC<{label: string; tag: string; icon: React.ReactNode; good?: boolean; strike?: number}> = ({label, tag, icon, good, strike = 0}) => (
+	<div style={{position: 'relative', width: 860, display: 'flex', alignItems: 'center', gap: 32, background: '#fff', border: `3px solid ${good ? C.fill : C.line}`, borderRadius: 30, padding: '34px 40px'}}>
+		<div style={{width: 150, height: 150, borderRadius: 36, flex: 'none', background: good ? C.fill : '#111', display: 'grid', placeItems: 'center'}}>{icon}</div>
+		<div style={{display: 'grid', gap: 12}}>
+			<div style={{fontWeight: 800, fontSize: 50, color: C.ink, lineHeight: 1.1, whiteSpace: 'nowrap'}}>{label}</div>
+			<div style={{justifySelf: 'start', fontWeight: 800, fontSize: 40, padding: '4px 18px', borderRadius: 10, background: good ? C.pink : '#EDECE8', color: good ? '#fff' : C.soft}}>{tag}</div>
+		</div>
+		{strike > 0 && <div style={{position: 'absolute', left: 30, top: '50%', height: 9, width: `${(860 - 60) * strike}px`, background: C.pink, borderRadius: 5, transform: 'rotate(-4deg)'}} />}
+	</div>
+);
+const Swap: React.FC<{d: any}> = ({d}) => {
+	const st = useP(d.strikeAt, 10);
+	return (
+		<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
+			<Pop at={d.a.at} style={{}}><SwapCard label={d.a.label} tag={d.a.tag} icon={<IconPage />} strike={st} /></Pop>
+			<Arrow at={d.b.at - 0.3} h={120} />
+			<Pop at={d.b.at} style={{}}><SwapCard label={d.b.label} tag={d.b.tag} icon={<svg width="110" height="110" viewBox="0 0 48 48" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round"><circle cx="24" cy="24" r="17" /><path d="M7 24 h34 M24 7 c-7 8 -7 26 0 34 M24 7 c7 8 7 26 0 34" /></svg>} good /></Pop>
+		</div>
+	);
+};
+
+const Cta: React.FC<{b: any}> = ({b}) => (
+	<Pop at={b.s} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 34, textAlign: 'center'}}>
+		<div style={{width: 170, height: 170, borderRadius: 44, background: C.fill, display: 'grid', placeItems: 'center'}}>
+			<svg width="96" height="96" viewBox="0 0 48 48" fill="none" stroke="#fff" strokeWidth="4" strokeLinejoin="round"><path d="M12 6 h24 v36 l-12 -9 l-12 9 Z" /></svg>
+		</div>
+		<div style={{fontWeight: 900, fontSize: 88, lineHeight: 1.15, color: C.ink}}><Rich text={b.big} /></div>
+		{b.small && <div style={{fontWeight: 700, fontSize: 44, color: C.soft, maxWidth: 860}}>{b.small}</div>}
+	</Pop>
+);
+
 const Diagram: React.FC<{id: string}> = ({id}) => {
 	const d = DIAGRAMS[id];
 	if (!d) return null;
-	return d.type === 'hub' ? <Hub d={d} /> : d.type === 'pipeline' ? <Pipeline d={d} /> : d.type === 'compare' ? <Compare d={d} /> : <Steps d={d} />;
+	return d.type === 'hub' ? <Hub d={d} /> : d.type === 'pipeline' ? <Pipeline d={d} /> : d.type === 'compare' ? <Compare d={d} /> : d.type === 'swap' ? <Swap d={d} /> : <Steps d={d} />;
 };
 
 // ---------------- phụ đề 1 dòng ----------------
@@ -353,7 +392,7 @@ export const Main: React.FC = () => (
 					<Sequence key={i} from={F(b.s)} durationInFrames={F(b.e) - F(b.s)} layout="none">
 						<Off.Provider value={F(b.s)}>
 							<Enter s={b.s} anim={anim}>
-								{b.kind === 'speaker' ? <Speaker s={b.s} /> : b.kind === 'screen' ? <Screen b={b} /> : <Diagram id={b.id} />}
+								{b.kind === 'speaker' ? <Speaker s={b.s} /> : b.kind === 'screen' ? <Screen b={b} /> : b.kind === 'cta' ? <Cta b={b} /> : <Diagram id={b.id} />}
 							</Enter>
 						</Off.Provider>
 					</Sequence>

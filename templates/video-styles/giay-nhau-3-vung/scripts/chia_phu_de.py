@@ -3,7 +3,7 @@
 - Ngắt ở chỗ ngừng nói / dấu câu, không ngắt giữa từ ghép (nghiên cứu, thị trường, kết quả…).
 - Tô từ khoá theo danh sách KEY (sửa cho từng video).
 Dùng: python chia_phu_de.py words.json captions.json
-words.json = [{"w": "chữ", "s": giây_bắt_đầu, "e": giây_kết_thúc}, …] (lấy từ whisper word_timestamps, đã sửa tên riêng)"""
+words.json = [{"w": "chữ", "s": giây_bắt_đầu, "e": giây_kết_thúc, "br": 1 (tuỳ chọn: bắt buộc mở trang mới)}, …] (lấy từ whisper word_timestamps, đã sửa tên riêng)"""
 import argparse
 ap = argparse.ArgumentParser(); ap.add_argument("words"); ap.add_argument("out"); A = ap.parse_args()
 import json
@@ -21,6 +21,7 @@ for j in range(1,n+1):
         i=j-L
         if i<0: break
         seg=W[i:j]; txt=' '.join(x['w'] for x in seg)
+        if any(W[q].get('br') for q in range(i+1,j)): continue  # không gộp qua chỗ bắt đầu câu mới
         c=(L-5.2)**2
         if L==1: c+=60
         if L<=3: c+=14
