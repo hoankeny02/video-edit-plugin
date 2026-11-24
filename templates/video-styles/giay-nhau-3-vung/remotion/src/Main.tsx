@@ -62,7 +62,7 @@ const Top: React.FC<{t: (typeof TOPS)[number]}> = ({t}) => {
 	return (
 		<div style={{position: 'absolute', left: 65, right: 65, top: 110, height: 392, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', textAlign: 'center', gap: 16, opacity: p}}>
 			{t.small && <div style={{fontWeight: 700, fontSize: 34, letterSpacing: '0.06em', textTransform: 'uppercase', color: C.purple}}>{t.small}</div>}
-			<div style={{fontWeight: 800, fontSize: t.title ? 88 : 70, lineHeight: 1.18, letterSpacing: '-0.015em', color: t.title ? C.purple : C.ink, textWrap: 'balance' as any}}>
+			<div style={{fontWeight: 800, fontSize: t.title ? 74 : 70, lineHeight: 1.18, letterSpacing: '-0.015em', color: t.title ? C.purple : C.ink, textWrap: 'balance' as any}}>
 				<Rich text={t.big} />
 			</div>
 		</div>
@@ -168,7 +168,12 @@ const LogoAds = () => (
 	<BrandTile bg="#0866FF"><svg width="96" height="96" viewBox="0 0 48 48" fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round"><path d="M8 30 C8 18 14 14 18 14 C24 14 28 34 34 34 C38 34 40 30 40 26 C40 20 36 14 30 14 C24 14 20 34 14 34 C10 34 8 32 8 30 Z" /></svg></BrandTile>
 );
 const LOGOS: Record<string, () => JSX.Element> = {facebook: LogoFB, threads: LogoThreads, maps: LogoMaps, target: LogoRival, ads: LogoAds};
-const ICONS: Record<string, () => JSX.Element> = {cursor: IconCursor, keys: IconKeys, camera: IconCamera, spark: IconSpark, download: IconDownload, page: IconPage, type: IconType};
+const IconAds = () => <Svg><path d="M8 30 C8 18 14 14 18 14 C24 14 28 34 34 34 C38 34 40 30 40 26 C40 20 36 14 30 14 C24 14 20 34 14 34 C10 34 8 32 8 30 Z" /></Svg>;
+const IconVideo = () => <Svg><rect x="6" y="12" width="26" height="24" rx="4" /><path d="M32 20 l10 -6 v20 l-10 -6 Z" /></Svg>;
+const IconSearch = () => <Svg><circle cx="21" cy="21" r="12" /><path d="M30 30 L41 41" /></Svg>;
+const IconGlobe = () => <Svg><circle cx="24" cy="24" r="17" /><path d="M7 24 h34 M24 7 c-7 8 -7 26 0 34 M24 7 c7 8 7 26 0 34" /></Svg>;
+const IconLock = () => <Svg><rect x="10" y="22" width="28" height="20" rx="4" /><path d="M16 22 v-6 a8 8 0 0 1 16 0 v6" /></Svg>;
+const ICONS: Record<string, () => JSX.Element> = {cursor: IconCursor, keys: IconKeys, camera: IconCamera, spark: IconSpark, download: IconDownload, page: IconPage, type: IconType, ads: IconAds, video: IconVideo, search: IconSearch, globe: IconGlobe, lock: IconLock};
 const LetterTile: React.FC<{t: string}> = ({t}) => <BrandTile bg={C.purple}><span style={{fontWeight: 900, fontSize: 80, color: '#fff'}}>{t.slice(0, 1).toUpperCase()}</span></BrandTile>;
 
 // Kiểu "hub": 1 tâm (kính lúp) + 3–6 nguồn xung quanh, mỗi nguồn hiện đúng lúc nói
@@ -333,10 +338,33 @@ const Cta: React.FC<{b: any}> = ({b}) => (
 	</Pop>
 );
 
+// Kiểu "list": danh sách có dấu — ok (✓ xanh), no (✗ xám, chữ gạch), plain
+// {"type":"list","items":[{"at":7.3,"icon":"page","label":"Viết bài","state":"ok"}, …]}
+const ListD: React.FC<{d: any}> = ({d}) => (
+	<div style={{display: 'flex', flexDirection: 'column', gap: 26, width: 940}}>
+		{d.items.map((it: any, i: number) => {
+			const I = ICONS[it.icon] || IconPage;
+			const no = it.state === 'no', ok = it.state === 'ok';
+			return (
+				<Pop key={i} at={it.at} style={{display: 'flex', alignItems: 'center', gap: 30, background: '#fff', border: `3px solid ${no ? C.pink : C.line}`, borderRadius: 28, padding: '24px 30px'}}>
+					<div style={{width: 110, height: 110, borderRadius: 30, flex: 'none', background: no ? '#BDBCB6' : it.hot ? C.fill : '#111', display: 'grid', placeItems: 'center'}}><div style={{transform: 'scale(0.8)'}}><I /></div></div>
+					<div style={{flex: 1, fontWeight: 800, fontSize: 46, whiteSpace: 'nowrap', color: no ? C.soft : C.ink, textDecoration: no ? 'line-through' : 'none', textDecorationColor: C.pink, textDecorationThickness: 6}}>{it.label}</div>
+					{(ok || no) && (
+						<div style={{width: 84, height: 84, borderRadius: 42, flex: 'none', display: 'grid', placeItems: 'center', background: ok ? '#22C55E' : C.pink}}>
+							<svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round">{ok ? <path d="M11 25 l9 9 l17-19" /> : <path d="M14 14 l20 20 M34 14 l-20 20" />}</svg>
+						</div>
+					)}
+					{it.note && <div style={{fontWeight: 800, fontSize: 36, color: '#fff', background: C.pink, borderRadius: 10, padding: '4px 14px'}}>{it.note}</div>}
+				</Pop>
+			);
+		})}
+	</div>
+);
+
 const Diagram: React.FC<{id: string}> = ({id}) => {
 	const d = DIAGRAMS[id];
 	if (!d) return null;
-	return d.type === 'hub' ? <Hub d={d} /> : d.type === 'pipeline' ? <Pipeline d={d} /> : d.type === 'compare' ? <Compare d={d} /> : d.type === 'swap' ? <Swap d={d} /> : <Steps d={d} />;
+	return d.type === 'hub' ? <Hub d={d} /> : d.type === 'pipeline' ? <Pipeline d={d} /> : d.type === 'compare' ? <Compare d={d} /> : d.type === 'swap' ? <Swap d={d} /> : d.type === 'list' ? <ListD d={d} /> : <Steps d={d} />;
 };
 
 // ---------------- phụ đề 1 dòng ----------------

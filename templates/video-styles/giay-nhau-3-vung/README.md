@@ -16,14 +16,15 @@ Video dọc 9:16 cắt từ buổi học, livestream hay video nói chuyện có
 | Tiếng | ~1 tiếng / 15 giây: pop, chụp ảnh, gõ phím, chuyển cảnh nhẹ. Không nhạc nền. Không dùng ting, woosh |
 | Âm lượng | Chuẩn hoá -14 LUFS sau khi render |
 
-## 4 kiểu sơ đồ (vẽ thành hình, chữ chỉ là nhãn ngắn)
+## Các kiểu sơ đồ (vẽ thành hình, chữ chỉ là nhãn ngắn)
 
 | `type` | Dùng khi | Cấu hình |
 |---|---|---|
 | `hub` | Liệt kê nguồn, kênh, công cụ (3–6 mục) | tâm kính lúp + logo xung quanh, mỗi logo hiện đúng lúc nói (`logo`: facebook, threads, maps, target; khác thì ô chữ cái) |
 | `pipeline` | Giải thích cơ chế, dữ liệu đi qua các bước | trang web → chụp màn hình → AI → bảng kết quả |
 | `compare` | So sánh 2 cách làm | 2 danh sách đặt cạnh nhau, bên ít dòng, bên đầy dòng, ghi chú 2–5 chữ |
-| `steps` | Hướng dẫn 2–4 bước | vòng tròn icon nối mũi tên, bước đang nói tô tím (`icon`: download, page, type, cursor, keys, camera, spark) |
+| `steps` | Hướng dẫn 2–4 bước | vòng tròn icon nối mũi tên, bước đang nói tô tím (`icon`: download, page, type, cursor, keys, camera, spark, ads, video, search, globe, lock) |
+| `list` | Liệt kê có dấu ✓/✗ (việc làm được / bị bỏ qua, đọc được / không đọc được) | thẻ trắng icon + nhãn, dấu ✓ xanh hoặc ✗ hồng (chữ gạch), `hot` tô tím ô đầu, mỗi dòng hiện đúng lúc nói |
 | `swap` | Cách cũ → cách mới | thẻ cách cũ bị gạch hồng → mũi tên → thẻ cách mới, mỗi thẻ 1 nhãn + 1 tag ngắn ("đắt" / "miễn phí") |
 
 Khối khác trong `blocks`: `screen` có `tag` (nhãn tím góc trên: đang xem công cụ nào) và `from` (bắt đầu giữa file); `cta` (thẻ cuối: `big`, `small`). Logo của `hub` có thêm `ads` (thư viện quảng cáo).
@@ -37,7 +38,8 @@ Nhãn trong sơ đồ tối đa 2–4 chữ, viết như lời nói thường.
 - **Không bắt đầu giữa câu**: chữ đầu tiên của video phải là đầu một câu.
 - **Che chỗ nối**: người nói chỉ hiện ở đoạn nói liền; chỗ nối nằm dưới màn hình hoặc sơ đồ.
 - **Phụ đề lấy từ bản chép gốc** rồi quy đổi mốc (không chép lại từ tiếng đã cắt — Whisper nghe sai ở chỗ nối); ngắt trang ở chỗ mở câu mới (`br`).
-- **Màn hình**: chọn lúc đã có kết quả, tránh trang đang tải.
+- **Màn hình**: chọn lúc đã có kết quả, tránh trang đang tải — màn hình trống thì thay bằng sơ đồ `list`.
+- **Hook bằng nỗi đau thật**, là một câu nói liền (không cắt) có mặt người nói; tìm trong cả buổi, không chỉ quanh đoạn demo.
 
 ## Quy trình
 
