@@ -308,7 +308,7 @@ const Caption: React.FC = () => {
 	if (!c) return null;
 	return (
 		<div style={{position: 'absolute', left: 43, right: 43, top: 1490, display: 'flex', justifyContent: 'center'}}>
-			<div style={{fontWeight: 800, fontSize: 60, whiteSpace: 'nowrap', color: C.ink, display: 'flex', gap: 16}}>
+			<div key={c.s} style={{fontWeight: 800, fontSize: 60, whiteSpace: 'nowrap', color: C.ink, display: 'flex', gap: 16}}>
 				{(() => {
 					const out: React.ReactNode[] = [];
 					let i = 0;
@@ -316,8 +316,11 @@ const Caption: React.FC = () => {
 						if (c.keys.includes(i)) {
 							const run: string[] = [];
 							while (i < c.words.length && c.keys.includes(i)) run.push(c.words[i++]);
-							out.push(<span key={i} style={kwStyle()}>{run.join(' ')}</span>);
-						} else out.push(<span key={i}>{c.words[i++]}</span>);
+							out.push(<span key={`k${i}`} style={kwStyle()}>{run.join(' ')}</span>);
+						} else {
+							out.push(<span key={`w${i}`}>{c.words[i]}</span>);
+							i++;
+						}
 					}
 					return out;
 				})()}
