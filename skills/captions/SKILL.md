@@ -8,6 +8,8 @@ allowed-tools: Bash(va:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/va:*), Read, Write, Ed
 
 Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ nếu `va` không chạy). Chạy trong thư mục studio. Cần có `work/timeline.json` (đã chạy skill `cut-stumbles`).
 
+> **Phong cách chân thật** (`project.json > style_preset: chan-that`): làm theo [quy tắc chân thật](../edit-video/chan-that.md), mục **Phụ đề**.
+
 ## Các bước
 
 1. **Brand**: dự án dùng brand trong `project.json`. Brand còn thiếu logo/nhạc/handle (xem `brand.md` mục "Còn thiếu") →

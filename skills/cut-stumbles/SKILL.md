@@ -8,6 +8,8 @@ allowed-tools: Bash(va:*), Bash(${CLAUDE_PLUGIN_ROOT}/bin/va:*), Read, Write, Ed
 
 Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ nếu `va` không chạy). Chạy trong thư mục studio; `<ten>` là tên dự án trong `projects/`.
 
+> **Phong cách chân thật** (`project.json > style_preset: chan-that`): làm theo [quy tắc chân thật](../edit-video/chan-that.md), mục **Cắt**.
+
 ## Các bước
 
 1. **Kiểm tra đầu vào**: có `projects/<ten>/input/raw.mp4` không? Có kịch bản (`script.txt`/`.docx`) không?

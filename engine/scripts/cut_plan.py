@@ -99,11 +99,16 @@ def main():
     ap.add_argument("--keep-off-script", action="store_true", help="giữ các câu nói ngoài kịch bản")
     a = ap.parse_args()
     cfg = load_config()["cut"]
+    p = Project(a.project)
+    from styles import project_style, cut_overrides
+    st = project_style(p)
+    if st:
+        cfg.update(cut_overrides(st))
+        print(f"Phong cách {st['ten']}: giữ lặng ≤ {cfg['silence_max']}s, đệm {cfg['pad']}s.")
     if a.silence is not None:
         cfg["silence_max"] = a.silence
     if a.keep_off_script:
         cfg["cut_off_script"] = False
-    p = Project(a.project)
     tr = p.read_json("work/transcript.json")
     words = [w for s in tr["segments"] for w in s["words"] if w["end"] > w["start"] or norm(w["w"])]
     toks = [norm(w["w"]) or "_" for w in words]
@@ -191,6 +196,13 @@ def main():
     plan = {"settings": cfg, "duration": dur, "duration_after": round(kept, 2),
             "sentences": sent_map, "cuts": cuts,
             "word_labels": [{"i": w["i"], "w": w["w"], "label": label[k]} for k, w in enumerate(words)]}
+    ref_wps = (st or {}).get("nhip_noi_tu_giay")
+    if ref_wps and kept > 5:  # phong cách học được: người nói chậm hơn video mẫu rõ rệt → tăng tốc nhẹ (tối đa 15%)
+        mine = sum(1 for k in range(len(words)) if label[k] == "keep") / kept
+        ratio = ref_wps / mine if mine else 1
+        if ratio > 1.05:
+            plan["speed"] = round(min(1.15, ratio), 2)
+            print(f"Nhịp nói {mine:.2f} từ/giây, video mẫu {ref_wps} → tăng tốc ×{plan['speed']}.")
     p.write_json("work/cut-plan.json", plan)
 
     md = [f"# Đề xuất cắt — {p.name}", "",

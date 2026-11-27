@@ -22,6 +22,13 @@ def build(p, plan):
     dur = plan["duration"]
     cuts = sorted([c for c in plan["cuts"] if c.get("apply", True)], key=lambda c: c["start"])
     clips, t, at = [], 0.0, 0.0
+    for seg in plan.get("truoc") or []:  # đoạn đưa lên đầu video (biến thể hook — va hook); chỗ cũ đã nằm trong cuts
+        rate = rate_at(plan, seg["start"], seg["end"])
+        clip = {"id": len(clips) + 1, "in": round(seg["start"], 3), "out": round(seg["end"], 3), "at": round(at, 3), "hook": True}
+        if abs(rate - 1) > 1e-3:
+            clip["rate"] = rate
+        clips.append(clip)
+        at += (seg["end"] - seg["start"]) / rate
     for c in cuts + [{"start": dur, "end": dur}]:
         if c["start"] - t > 0.04:
             rate = rate_at(plan, t, c["start"])
@@ -60,6 +67,7 @@ def recompute(p, tl, plan, tr=None):
             en = src_to_out(clips, w["end"]) or mid
             words.append({"i": w["i"], "w": w["w"], "src_start": w["start"], "src_end": w["end"],
                           "start": st, "end": en})
+    words.sort(key=lambda w: w["start"])  # có đoạn đưa lên đầu (va hook) → thứ tự lời theo video cuối
 
     r = load_config()["render"]
     src = probe(p.raw)
@@ -90,6 +98,10 @@ def main():
     p = Project(a.project)
     plan = p.read_json("work/cut-plan.json")
     tl = recompute(p, p.read_json("work/timeline.json", default={}), plan)
+    from styles import project_style, apply_to_timeline
+    st = project_style(p)
+    if st and tl.get("style_preset") != st["id"]:  # lần đầu có timeline: áp phong cách của dự án (va new --style / va style)
+        apply_to_timeline(tl, st, p.brand)
     p.write_json("work/timeline.json", tl)
     info(f"timeline.json: {len(tl['clips'])} đoạn giữ, tổng {fmt_time(tl['duration'])}, {len(tl['words'])} từ.")
 

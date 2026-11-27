@@ -253,6 +253,161 @@ expect_code 0 "đưa nhóm vào B-roll brand" "$VA" loc-source broll thu --brand
 "$PY" -c "import json;c=json.load(open('brand-kit/demo/broll/_mo-ta.json'));assert c['b.mp4']['tags']==['x'] and 'toi.mp4' not in c" \
   && ok "B-roll kèm mô tả, bỏ clip loại" || bad "B-roll sai"
 
+echo "■ Phong cách chân thật (va style chan-that)"
+cd "$T/st" || exit 1
+expect_out "chan-that" "va style list có chan-that" "$VA" style list
+expect_code 0 "áp chan-that cho dự án" "$VA" style thu-sheet chan-that
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "timeline: phụ đề trơn, tắt zoom, chỉ pop, không nhạc; render.resolve dùng đúng" || bad "áp phong cách sai"
+import json, sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import Project
+import render as R
+p = Project("thu-sheet"); tl = p.read_json("work/timeline.json")
+assert p.meta["style_preset"] == "chan-that" and tl["style_preset"] == "chan-that"
+assert tl["captions"]["override"]["style"] == "plain" and tl["captions"]["override"]["uppercase"] is False, tl["captions"]
+assert tl["zoom"]["intensity"] == 0 and tl["music"] is None
+assert set(tl["sfx"]["map"].values()) == {"pop.mp3"} and tl["sfx"]["volume"] <= 0.35, tl["sfx"]
+rtl, rb, _ = R.resolve(p, tl)
+assert rb["zoom"]["intensity"] == 0 and rb["captions"]["style"] == "plain" and rb["captions"]["animation"] == "fade", (rb["zoom"], rb["captions"])
+assert all(e["file"].endswith("pop.mp3") for e in rtl["sfx_events"]), rtl["sfx_events"]
+from styles import load_style, cut_overrides
+c = cut_overrides(load_style("chan-that"))
+assert c["silence_max"] == 0.7 and c["pad"] == 0.15 and "ờ" not in c["fillers"] and "ừm" in c["fillers"], c
+PYEOF
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "va qa: không ép thêm hiệu ứng, báo + tự bỏ chuyển cảnh kiểu template" || bad "qa phong cách sai"
+import json, sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import Project
+import qa
+p = Project("thu-sheet"); tl = p.read_json("work/timeline.json")
+score, issues, rtl = qa.check(p, tl)
+codes = {i["code"] for i in issues}
+assert "pc-chuyen-canh" in codes and not codes & {"mo-dau", "doan-trong"}, codes
+done = qa.fix(p, tl, issues, rtl)
+assert not any(g["type"] == "Flash" for g in tl["graphics"]) and any("kiểu template" in d for d in done), (done, tl["graphics"])
+assert sum("kiểu template" in d for d in done) == 1, done
+PYEOF
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "gfx-suggest theo phong cách: không quá giới hạn, không loại bị cấm" || bad "gfx-suggest vượt giới hạn phong cách"
+import sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import Project
+from styles import load_style
+import roles
+p = Project("thu-sheet"); tl = p.read_json("work/timeline.json")
+st = load_style("chan-that")
+picked, _ = roles.suggest({**tl, "graphics": []}, p.brand, "nhieu", None, st)
+assert len(picked) <= st["gioi_han"]["do_hoa"], len(picked)
+assert not any(c["main"][0] in st["cam_do_hoa"] for c in picked), [c["main"][0] for c in picked]
+PYEOF
+expect_code 0 "bỏ phong cách" "$VA" style thu-sheet --bo
+"$PY" -c "import json;t=json.load(open('projects/thu-sheet/work/timeline.json'));m=json.load(open('projects/thu-sheet/project.json'));assert 'zoom' not in t and 'style_preset' not in t and 'style_preset' not in m" \
+  && ok "--bo trả về theo brand" || bad "--bo còn sót"
+expect_out "VD-" "va new --style chan-that ghi phong cách" "$VA" new thu-chan-that --brand demo --style chan-that
+"$PY" -c "import json;assert json.load(open('projects/thu-chan-that/project.json'))['style_preset']=='chan-that'" \
+  && ok "project.json có style_preset" || bad "va new không ghi style_preset"
+
+echo "■ Biên lai · biến thể hook · trước/sau · học phong cách (1.14)"
+cd "$T/st" || exit 1
+expect_code 0 "tạo dự án thử hook" "$VA" new thu-hook --brand demo
+"$FF" -v error -y -f lavfi -i "testsrc2=s=216x384:d=16:r=30" -f lavfi -i "sine=f=220:d=16" -shortest projects/thu-hook/input/raw.mp4
+"$PY" - <<'PYEOF'
+import json
+S = ["Hôm nay mình chia sẻ cách làm video.", "Bạn có biết 90% người dựng tay mất cả ngày không?",
+     "Mình sẽ đi từng bước một.", "Đầu tiên là cắt vấp.", "Sau đó thêm phụ đề cho rõ.", "Theo dõi để xem phần sau nhé."]
+segs, i, t = [], 0, 0.3
+for s in S:
+    ws = []
+    for w in s.split():
+        ws.append({"i": i, "w": w, "start": round(t, 2), "end": round(t + 0.3, 2), "p": 0.9}); i += 1; t += 0.33
+    segs.append({"start": ws[0]["start"], "end": ws[-1]["end"], "text": s, "words": ws}); t += 0.9
+json.dump({"duration": 16.0, "language": "vi", "segments": segs}, open("projects/thu-hook/work/transcript.json", "w"), ensure_ascii=False)
+PYEOF
+expect_code 0 "cut-plan + apply-cuts + captions" bash -c "'$VA' cut-plan thu-hook && '$VA' apply-cuts thu-hook && '$VA' captions thu-hook"
+expect_out "90%" "hook --de-xuat chấm câu hỏi có con số" "$VA" hook thu-hook --de-xuat
+N=$("$PY" -c "import json;print(next(c['so'] for c in json.load(open('projects/thu-hook/work/hook-de-xuat.json')) if '90%' in c['text']))")
+expect_code 0 "hook --tao" "$VA" hook thu-hook --tao "$N"
+"$PY" - <<'PYEOF' && ok "biến thể: câu hook ở giây 0, không lặp, dài bằng bản gốc, lời theo thứ tự" || bad "biến thể hook sai"
+import json
+a = json.load(open("projects/thu-hook/work/timeline.json")); b = json.load(open("projects/thu-hook-hook-1/work/timeline.json"))
+assert abs(a["duration"] - b["duration"]) < 0.05, (a["duration"], b["duration"])
+assert b["words"][0]["w"] == "Bạn" and b["clips"][0].get("hook"), b["words"][:3]
+assert sum(w["w"] == "90%" for w in b["words"]) == 1
+assert all(x["start"] <= y["start"] for x, y in zip(b["words"], b["words"][1:]))
+m = json.load(open("projects/thu-hook-hook-1/project.json")); assert m["goc"] == "thu-hook" and m["video_id"].endswith("-H1")
+PYEOF
+"$FF" -v error -y -f lavfi -i "color=0x223344:s=216x384:d=6:r=30" -f lavfi -i "sine=f=330:d=6" -shortest projects/thu-hook/output/final-preview.mp4
+expect_code 0 "so-sanh canh" "$VA" so-sanh thu-hook --giay 3 --tieu-de "Trước và sau"
+expect_code 0 "so-sanh noi" "$VA" so-sanh thu-hook --kieu noi --giay 4 --giay-truoc 1.5
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "so-sanh: 1080×1920, đúng độ dài" || bad "so-sanh sai khung/độ dài"
+import sys; sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import probe
+a = probe("projects/thu-hook/output/so-sanh-canh.mp4"); b = probe("projects/thu-hook/output/so-sanh-noi.mp4")
+assert (a["width"], a["height"]) == (1080, 1920) and abs(a["duration"] - 3) < 0.3, a
+assert abs(b["duration"] - 4) < 0.4 and b["has_audio"], b
+PYEOF
+expect_out "Áp cắt" "bien-lai có thời gian từng bước" "$VA" bien-lai thu-hook --khong-token
+[ -f projects/thu-hook/output/bien-lai.md ] && grep -q '"lenh": "hook"' projects/thu-hook/work/thoi-gian.jsonl \
+  && ok "thoi-gian.jsonl ghi cả lệnh hook" || bad "thiếu nhật ký thời gian"
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "bien-lai đếm token từ nhật ký Claude giả, khớp đúng tên dự án" || bad "đếm token sai"
+import json, os, sys, tempfile
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+d = tempfile.mkdtemp(); os.makedirs(d + "/projects/x")
+L = [{"type": "user", "timestamp": "2030-01-01T00:00:00Z", "message": {"content": "va autopilot thu-hook"}},
+     {"type": "assistant", "timestamp": "2030-01-01T00:00:05Z", "message": {"id": "m1", "usage": {"input_tokens": 10, "output_tokens": 100, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 50}}},
+     {"type": "assistant", "timestamp": "2030-01-01T00:00:05Z", "message": {"id": "m1", "usage": {"input_tokens": 10, "output_tokens": 100}}},
+     {"type": "user", "timestamp": "2030-01-01T00:01:00Z", "message": {"content": "xong thu-hook"}},
+     {"type": "assistant", "timestamp": "2030-01-01T05:00:00Z", "message": {"id": "m2", "usage": {"input_tokens": 9, "output_tokens": 999}}}]
+open(d + "/projects/x/s.jsonl", "w").write("\n".join(json.dumps(x) for x in L))
+open(d + "/projects/x/khac.jsonl", "w").write(json.dumps({"type": "user", "timestamp": "2030-01-01T00:00:00Z", "message": {"content": "thu-hook-hook-1"}}))
+os.environ["CLAUDE_CONFIG_DIR"] = d
+from datetime import datetime
+import bien_lai
+t = bien_lai.token_estimate("thu-hook", datetime(2020, 1, 1))
+assert t["ra"] == 100 and t["doc_cache"] == 1000 and t["tin_nhan"] == 1 and t["phien"] == 1, t
+PYEOF
+"$FF" -v error -y -f lavfi -i "testsrc2=s=216x384:d=4:r=30" -f lavfi -i "color=red:s=216x384:d=4:r=30" -filter_complex "[0:v][1:v]concat=n=2:v=1[v]" -map "[v]" mau1.mp4
+cp mau1.mp4 mau2.mp4
+expect_code 0 "style-hoc phan-tich (không chép lời)" "$VA" style-hoc phan-tich gu-thu mau1.mp4 mau2.mp4 --brand demo --ten "Gu thử" --khong-chep-loi
+[ -f brand-kit/demo/styles/gu-thu/ref-1/contact.png ] && [ -f brand-kit/demo/styles/gu-thu/phan-tich.md ] \
+  && ok "có ảnh + phan-tich.md cho Claude xem" || bad "thiếu ảnh phân tích"
+expect_code 1 "va style từ chối bản nháp còn can_dien" "$VA" style thu-hook gu-thu
+expect_code 1 "style-hoc kiem báo còn can_dien" "$VA" style-hoc kiem gu-thu
+"$PY" - <<'PYEOF'
+import json
+f = "brand-kit/demo/styles/gu-thu.json"; st = json.load(open(f))
+st.pop("can_dien"); st["captions_override"].update({"style": "highlight-color", "y": 0.5, "uppercase": False})
+st.update({"do_hoa_moi_phut": 2, "muc_do": "it", "audio": {"music": 0.6}}); st.pop("music", None)
+json.dump(st, open(f, "w"), ensure_ascii=False)
+PYEOF
+expect_code 0 "style-hoc kiem hợp lệ" "$VA" style-hoc kiem gu-thu
+expect_out "gu-thu" "va style list có phong cách học được" "$VA" style list
+expect_code 0 "áp phong cách học được" "$VA" style thu-hook gu-thu
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "phong cách học được: phụ đề, âm lượng nhạc, trần đồ hoạ theo phút" || bad "áp phong cách học được sai"
+import json, sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import Project
+from styles import load_style
+import roles
+p = Project("thu-hook"); tl = p.read_json("work/timeline.json")
+assert tl["style_preset"] == "gu-thu" and tl["captions"]["override"]["style"] == "highlight-color" and tl["audio"]["music"] == 0.6, tl.get("audio")
+st = load_style("gu-thu")
+picked, _ = roles.suggest({**tl, "graphics": []}, p.brand, "nhieu", None, st)
+assert len(picked) <= max(1, round(2 * tl["duration"] / 60)), len(picked)
+PYEOF
+
+"$PY" - "$PLUGIN" <<'PYEOF' && ok "va qa có phong cách + quét mặt + chữ có vị trí: không lỗi (1.13 từng hỏng)" || bad "qa lỗi khi có phong cách và faces"
+import json, sys
+sys.path.insert(0, sys.argv[1] + "/engine/scripts")
+from common import Project
+import qa, timeline_v2 as T
+p = Project("thu-hook"); tl = p.read_json("work/timeline.json")
+tl["graphics"] = [{"id": 1, "type": "TitlePop", "word_from": 2, "duration": 2, "props": {"text": "thử", "y": 0.4}, "by": "ai"}]
+T.save(p.work, tl)
+json.dump({"step": 0.5, "items": [{"t": x / 2, "x": 0.3, "y": 0.2, "w": 0.4, "h": 0.4} for x in range(32)]}, open("projects/thu-hook/work/faces.json", "w"))
+score, issues, rtl = qa.check(p, p.read_json("work/timeline.json"))
+assert isinstance(score, int)
+PYEOF
+
 cd "$PLUGIN" && rm -rf "$T"
 echo
 echo "Kết quả: $PASS đạt, $FAIL lỗi"

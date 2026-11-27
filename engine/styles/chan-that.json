@@ -1,0 +1,33 @@
+{
+  "id": "chan-that",
+  "ten": "Chân thật — ít dấu hiệu AI",
+  "mo_ta": "Giữ nhịp nói tự nhiên, phụ đề gọn chỉ tô từ khoá, không zoom/chuyển cảnh theo nhịp, tiếng hiệu ứng chỉ pop, không nhạc nền. Mọi hiệu ứng phải có lý do.",
+  "cut": {
+    "silence_max": 0.7,
+    "pad": 0.15,
+    "giu_tu_dem": true
+  },
+  "captions_override": {
+    "style": "plain",
+    "animation": "fade",
+    "uppercase": false,
+    "maxLines": 2
+  },
+  "zoom": {"intensity": 0, "mode": "off"},
+  "sfx": {
+    "map": {"TitlePop": "pop.mp3", "TitleBar": "pop.mp3"},
+    "volume": 0.35,
+    "toi_da": 2
+  },
+  "music": null,
+  "gioi_han": {
+    "do_hoa": 4,
+    "zoom_nhan": 3,
+    "chuyen_canh": 0,
+    "tu_khoa_moi_trang": 2
+  },
+  "cam_do_hoa": ["Flash", "WhipPan", "GlitchCut", "LightLeak", "IrisWipe", "PixelDissolve", "FilmBurn",
+                 "PolyBurst", "EyeBlink", "FilmRoll", "HandSlide", "SwirlSpin", "SlashWipe", "Sticker", "Arrow"],
+  "chuyen_canh": ["Flash", "WhipPan", "GlitchCut", "LightLeak", "IrisWipe", "PixelDissolve", "FilmBurn",
+                  "PolyBurst", "EyeBlink", "FilmRoll", "HandSlide", "SwirlSpin", "SlashWipe"]
+}

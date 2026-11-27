@@ -85,6 +85,8 @@ def resolve(p, tl):
             if cap.get(k) in brand.get("colors", {}):
                 cap[k] = brand["colors"][cap[k]]
         brand = {**brand, "captions": cap}
+    if isinstance(tl.get("zoom"), dict):  # zoom riêng video (phong cách chan-that tắt zoom theo nhịp)
+        brand = {**brand, "zoom": {**(brand.get("zoom") or {}), **tl["zoom"]}}
     from fx_assets import resolve_assets
     tl["graphics"], fx_files, fx_err = resolve_assets(tl["graphics"], brand)
     for g, msg in fx_err:

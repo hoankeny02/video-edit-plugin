@@ -25,13 +25,15 @@ Dùng AskUserQuestion nếu có, hỏi những gì còn thiếu:
 - **Brand** nào (liệt kê brand trong `brand-kit/`)
 - **Kênh đăng**: TikTok / Reels / Shorts / Facebook
 - **Độ dài mong muốn**: giữ nguyên nhịp / ≤ 60s / ≤ 90s
-- **Phong cách**: theo brand.md / năng động nhiều đồ hoạ / tối giản / theo video mẫu trong `style-refs/`
+- **Phong cách**: theo brand.md / **chân thật — ít dấu hiệu AI** / phong cách đã học của brand (`va style list`) / năng động nhiều đồ hoạ / tối giản / học từ 3–5 video mẫu mới (skill **hoc-style**)
 - **Mục tiêu / CTA**: theo dõi / lưu / comment từ khoá / nhắn tin / mua hàng
 - **Đầu vào**: đường dẫn video thô (bắt buộc), kịch bản (nên có), B-roll riêng cho video này (tuỳ chọn).
   Người dùng đưa link Drive thay vì file → nhờ tải về máy (connector không tải được video) rồi đưa đường dẫn.
 - **Chế độ**: duyệt từng bước (mặc định) hay "cứ làm luôn"
 Rồi tạo dự án (chỉ SAO CHÉP file, không đụng file gốc):
 `va new <ten> <video> --brand <b> --ten "<tên có dấu>" [--ct CT-…] --script <file> --broll <thư-mục> --platform <k> --length <giây> --style "<…>" --goal "<…>"`
+Chọn **chân thật** → `--style chan-that` (tự áp thông số cắt, phụ đề, zoom, tiếng, nhạc; đọc [chan-that.md](chan-that.md) và làm theo ở mọi bước). Dự án đã có → `va style <ten> chan-that`.
+Phong cách đã học (skill **hoc-style**) → `--style <id>` như trên; đọc `ghi_chu_nhin` trong `brand-kit/<b>/styles/<id>.json` và làm theo ở mọi bước.
 Tên dự án: chữ thường không dấu, gạch ngang. `va new` tự cấp **mã việc VD-YYMMDD-NN** (tên thư mục/file trên Drive).
 Việc từ Agent Content → luôn có `--ct`. Dự án đã có → `va status <ten>` và **làm tiếp từ bước dở**.
 Đã nối Drive → hỏi có lưu video thô lên `01 Footage theo việc` không (skill **drive** mục B; làm song song, không chặn dựng).
@@ -52,6 +54,7 @@ Việc từ Agent Content → luôn có `--ct`. Dự án đã có → `va status
 | 7 | Gửi bản xem thử + tóm tắt QA cho người dùng, **mời mở editor** để tự chỉnh (mục Editor bên dưới) | — | ⏸ Góp ý → sửa → lặp |
 | 8 | Xuất bản cuối | **export** | ⛔ **LUÔN hỏi**, kể cả chế độ "cứ làm luôn". Hỏi luôn: chỉ MP4 hay thêm bộ file cho CapCut. Người dùng duyệt → `va approve <ten> --nguoi "<tên>"` trước khi xuất |
 | 9 | Carousel (hỏi có muốn không) | **carousel** | ⏸ Duyệt chữ slide |
+| 9b | Biến thể hook / video trước-sau (hỏi có muốn không — hợp khi video chạy ads hoặc làm content khoe quy trình) | **bien-the** | ⏸ Duyệt câu hook |
 | 10 | Bàn giao lên Drive `02 Final/<tháng>/<VD · tên>` (nếu đã nối Drive) | **drive** mục D | ⏸ Người dùng kéo file lên → agent đối chiếu `va drive link … --kiem` mới báo xong |
 
 Chế độ "cứ làm luôn": bỏ qua các ⏸, chỉ dừng ở ⛔. Vẫn chạy video-qa.
@@ -85,6 +88,7 @@ Góp ý cần sửa → `va sheet recap <ten> --buoc Sửa --gop-y "…" --trang
 Video cắt từ buổi học / livestream có chiếu màn hình, kiểu tự nhiên: dùng template `templates/video-styles/giay-nhau-3-vung/` (README trong đó). Nền giấy trắng nhàu, khung người nói ngang ở giữa, màn hình và 4 kiểu sơ đồ (hub, pipeline, compare, steps) là cảnh riêng, phụ đề 1 dòng, từ khoá khối hồng. Vẫn trình storyboard trước khi dựng.
 
 ## Gu kênh, template, QA tự động
+- **Dự án có phong cách** (`project.json > style_preset`, xem `va status`): đọc file quy tắc tương ứng trong skill này (chan-that → [chan-that.md](chan-that.md)) — quy tắc phong cách **thắng** gợi ý "thêm đồ hoạ cho đỡ trống".
 - **Trước khi dựng:** đọc `brand-kit/<brand>/ho-so-kenh.md` (hồ sơ kênh tự học từ những gì người dùng đã sửa) và làm theo.
 - Bước 4 (motion): có thể chạy `va gfx-suggest <ten> --apply` làm khung đồ hoạ theo vai trò câu rồi chỉnh chữ cho hay; hoặc người dùng chọn template: `va template apply <ten> <id>` rồi viết lại ô chữ theo `work/template-fit.md`.
 - Bước 6 (QA): chạy `va qa <ten> --fix` trước (lỗi kỹ thuật, tự sửa an toàn), rồi mới gọi subagent video-qa.
@@ -95,7 +99,7 @@ Video cắt từ buổi học / livestream có chiếu màn hình, kiểu tự n
 - Góp ý giữa chừng → sửa đúng file nguồn rồi chạy lại từ bước bị ảnh hưởng
   (đổi cắt → apply-cuts → captions → broll-apply → render; B-roll/đồ hoạ neo theo từ nên tự bám lại).
 - Lệnh lâu (transcribe, render, export) chạy nền; báo tiến độ 1 câu.
-- Cuối mỗi bước: 1–2 câu đã làm gì / người dùng cần xem gì. Kết thúc: `va status <ten>` + đường dẫn file đầu ra
+- Cuối mỗi bước: 1–2 câu đã làm gì / người dùng cần xem gì. Kết thúc: `va status <ten>` + `va bien-lai <ten>` (thời gian máy + token ước tính, 2 dòng) + đường dẫn file đầu ra
   (+ link thư mục Drive Final nếu đã bàn giao — chỉ khi `va drive link` báo ✅).
 - **Không có video thô**, chỉ có website/app cần làm video giới thiệu → skill **promo** (bộ shotcraft đi kèm plugin).
 - Chạy lẻ ("chỉ cắt vấp", "làm lại carousel") → gọi thẳng skill con.

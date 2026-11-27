@@ -62,6 +62,18 @@ Rồi làm và **dừng cho bạn duyệt**:
 Bận? Nói **"cứ làm luôn"** → agent tự quyết bước 1–4, chỉ hỏi trước khi xuất bản cuối.
 Làm dở? Gõ lại lệnh với tên video → agent làm tiếp đúng chỗ.
 
+**Không muốn video "trông như AI edit"?** Khi agent hỏi phong cách, chọn **chân thật** (hoặc nói *"dựng kiểu chân thật"*).
+Agent giữ nhịp thở tự nhiên, phụ đề gọn chỉ tô từ khoá, không zoom theo nhịp, không chuyển cảnh hiệu ứng, tiếng hiệu ứng chỉ pop,
+không nhạc nền, tối đa 4 đồ hoạ. Video đang làm: nói *"chuyển video X sang kiểu chân thật"* (agent chạy `va style X chan-that`).
+
+**Muốn dựng giống mấy video mình thích?** Tải 3–5 video mẫu về máy, nói *"học style từ mấy video này, đặt tên Gu X"*.
+Agent đo nhịp cắt, độ chặt khoảng lặng, tốc độ nói, nhạc nền; xem khung hình để chép kiểu phụ đề, zoom, số đồ hoạ; rồi đọc tóm tắt
+cho bạn duyệt. Từ đó nói *"dựng video này theo Gu X"* là xong. Agent chỉ học cách dựng, không chép chữ, logo hay nhạc của video mẫu.
+
+**Chạy ads / làm content khoe quy trình:** sau khi dựng xong, nói *"làm 3 hook"* (mỗi bản mở đầu bằng một câu khác lấy từ chính lời bạn),
+*"làm video trước/sau"* (gốc cạnh bản dựng), hoặc *"video này tốn bao nhiêu token, mất bao lâu?"* (biên lai: thời gian máy đo thật,
+token Claude ước tính từ nhật ký trên máy).
+
 ### Lọc source (thư mục video/ảnh lộn xộn)
 
 Gõ **`/video-edit:loc-source`** (hoặc nói *"lọc source trong thư mục …"*). Agent xem 3 khung hình (đầu, giữa, cuối) của từng
@@ -96,6 +108,11 @@ Gõ **`/video-edit:editor`** (hoặc nói *"mở editor cho video …"*). Editor
 | "câu hook chữ to bay lên, nền mờ" · "số 300% nhảy lên" · "liệt kê 3 bước" · "zoom nhấn chữ miễn phí" · "CTA cuối: comment TÀI LIỆU" · "hiện tên mình ở đầu" | thêm đồ hoạ |
 | "có những kiểu đồ hoạ nào?" | gửi ảnh mẫu |
 | "bỏ nhạc video này", "nhạc nhỏ lại", "màu ấm hơn" | sửa riêng video / sửa brand |
+| "dựng kiểu chân thật", "bớt hiệu ứng, nhìn đỡ AI" | phong cách chân thật (`va style <ten> chan-that`) |
+| "học style từ 4 video này", "dựng theo Gu X" | học phong cách từ video mẫu (`va style-hoc`), áp bằng `va style <ten> <id>` |
+| "làm 3 hook để chạy ads" | biến thể mở đầu (`va hook`) |
+| "làm video trước/sau", "so sánh gốc với bản edit" | video so sánh 1080×1920 (`va so-sanh`) |
+| "video này tốn bao nhiêu token / mất bao lâu" | biên lai (`va bien-lai`) |
 | "xuất cho CapCut", "cho mình file phụ đề srt" | xuất bộ file có lớp / .srt |
 | "làm carousel 8 slide, CTA là lưu bài" | carousel 1080×1350 |
 | "video X đang tới đâu?", "có những dự án nào?" | báo tiến độ |

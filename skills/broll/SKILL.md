@@ -20,6 +20,8 @@ Lệnh `va` = `${CLAUDE_PLUGIN_ROOT}/bin/va` (dùng đường dẫn đầy đủ
    `02 B-roll dùng chung` rồi `va drive import broll …`.) Chỉ gợi ý từ khoá tìm kiếm trong mục "cảnh còn thiếu";
    người dùng tự tải về (kiểm tra giấy phép) rồi bỏ vào 1 trong 2 thư mục trên.
 
+> **Phong cách chân thật** (`project.json > style_preset: chan-that`): làm theo [quy tắc chân thật](../edit-video/chan-that.md), mục **B-roll**.
+
 ## Các bước
 
 1. **Quét & trích khung hình**:

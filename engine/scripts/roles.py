@@ -179,14 +179,18 @@ def profile(brand):
     return load_derived(brand)
 
 
-def suggest(tl, brand, muc_do="vua", resolved=None):
+def suggest(tl, brand, muc_do="vua", resolved=None, style=None):
     sents = sentences(tl)
     total = tl["duration"] or 1
     prof = profile(brand)
-    avoid = set(prof.get("avoid_types", []))
+    avoid = set(prof.get("avoid_types", [])) | set((style or {}).get("cam_do_hoa") or [])
     size_f = prof.get("size_factor", {})
     dens = DENSITY.get(muc_do, 5) * prof.get("density_factor", 1.0)
     cap = max(1, round(dens * total / 60))
+    if style:  # phong cách chân thật: trần số đồ hoạ cả video, kể cả mở đầu / kêu gọi
+        cap = min(cap, (style.get("gioi_han") or {}).get("do_hoa", cap))
+        if style.get("do_hoa_moi_phut") is not None:  # phong cách học được: mật độ theo phút của video mẫu
+            cap = min(cap, max(1, round(style["do_hoa_moi_phut"] * total / 60)))
     busy = []  # khoảng đã có đồ hoạ / B-roll (giữ phần người dùng)
     for g in (resolved or {}).get("graphics", []):
         busy.append((g["start"], g["end"]))
@@ -224,7 +228,7 @@ def suggest(tl, brand, muc_do="vua", resolved=None):
                 continue
             c["main"], c["alt"] = c["alt"], c["main"]
             typ = c["main"][0]
-        if len(picked) >= cap and c["role"] not in ("mo-dau", "keu-goi"):
+        if len(picked) >= cap and (style or c["role"] not in ("mo-dau", "keu-goi")):
             continue
         if any(not (c["end"] + MIN_GAP / 2 < a or c["start"] - MIN_GAP / 2 > b) for a, b in busy):
             continue
@@ -270,7 +274,7 @@ def to_items(picked, tl, start_id):
     return out
 
 
-def apply(p, tl, muc_do="vua"):
+def apply(p, tl, muc_do="vua", style=None):
     """Thêm gợi ý vào timeline: xoá gợi ý tự động cũ chưa ai sửa, giữ phần người dùng."""
     import render as R
     import timeline_v2 as T
@@ -278,7 +282,7 @@ def apply(p, tl, muc_do="vua"):
     keep = [g for g in tl.get("graphics", []) if not g.get("auto_role") or str(g.get("auto_role")).startswith("qa-") or g.get("edited") or g.get("locked")]
     base = {**tl, "graphics": keep}
     rtl, _, _ = R.resolve(p, base)
-    picked, _ = suggest(base, p.brand, muc_do, rtl)
+    picked, _ = suggest(base, p.brand, muc_do, rtl, style)
     start = max([g.get("id", 0) for g in keep] or [0]) + 1
     tl["graphics"] = keep + to_items(picked, tl, start)
     return picked
@@ -287,23 +291,26 @@ def apply(p, tl, muc_do="vua"):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project")
-    ap.add_argument("--muc-do", default="vua", choices=list(DENSITY))
+    ap.add_argument("--muc-do", default=None, choices=list(DENSITY), help="mặc định vua; phong cách chan-that → it")
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args()
     p = Project(a.project)
     tl = p.read_json("work/timeline.json")
+    from styles import load_style
+    style = load_style((tl or {}).get("style_preset") or p.meta.get("style_preset"))
+    a.muc_do = a.muc_do or ((style.get("muc_do") or "it") if style else "vua")
     if not tl or not tl.get("words"):
         from common import die
         die("Dự án chưa có timeline (chạy cắt + apply-cuts trước).")
     if a.apply:
         import timeline_v2 as T
-        picked = apply(p, tl, a.muc_do)
+        picked = apply(p, tl, a.muc_do, style)
         rev = T.save(p.work, tl)
         info(f"Đã thêm {len(picked)} đồ hoạ theo vai trò câu (rev {rev}). Mở editor → Storyboard để đổi phương án.")
     else:
         import render as R
         rtl, _, _ = R.resolve(p, tl)
-        picked, _ = suggest(tl, p.brand, a.muc_do, rtl)
+        picked, _ = suggest(tl, p.brand, a.muc_do, rtl, style)
     p.write_json("work/gfx-suggest.json", [{k: v for k, v in c.items()} for c in picked])
     for c in picked:
         print(f"  {fmt_time(c['start'])}  {VI.get(c['role'], c['role']):<10} {c['main'][0]:<14} “{c['text'][:70]}”")

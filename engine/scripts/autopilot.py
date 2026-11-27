@@ -22,7 +22,7 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
-from common import ENGINE, Project, die, info, projects_dir, studio
+from common import ENGINE, Project, die, info, log_time, projects_dir, studio
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv"}
 DEFAULT_DIR = Path.home() / "Movies" / "RBL Video" / "Thả video vào đây"
@@ -48,8 +48,9 @@ def run_va(args, log):
     return r
 
 
-def autopilot(src, brand=None, ten=None, template=None, muc_do="vua", render=True, status=None):
+def autopilot(src, brand=None, ten=None, template=None, muc_do="vua", render=True, status=None, style=None):
     log, st = [], {"buoc": [], "bat_dau": time.strftime("%Y-%m-%d %H:%M:%S")}
+    t0 = time.time()
 
     def step(name):
         st["buoc"].append({"ten": name, "luc": time.strftime("%H:%M:%S")})
@@ -66,10 +67,16 @@ def autopilot(src, brand=None, ten=None, template=None, muc_do="vua", render=Tru
             name = f"{date.today():%y%m%d}-{slug(ten or src_path.stem)}-{k}"
             k += 1
         step("Tạo dự án")
-        run_va(["new", name, str(src_path)] + (["--brand", brand] if brand else []) + (["--ten", ten] if ten else ["--ten", src_path.stem]), log)
+        run_va(["new", name, str(src_path)] + (["--brand", brand] if brand else []) + (["--ten", ten] if ten else ["--ten", src_path.stem])
+               + (["--style", style] if style else []), log)
     else:
         name = src
     p = Project(name)
+    if style and p.meta.get("style_preset") != style:
+        run_va(["style", name, style], log)
+    if p.meta.get("style_preset"):
+        from styles import load_style
+        muc_do = (load_style(p.meta["style_preset"]) or {}).get("muc_do") or "it"
     stf = p.work / "autopilot.json"
 
     def save_status():
@@ -129,11 +136,13 @@ def autopilot(src, brand=None, ten=None, template=None, muc_do="vua", render=Tru
         st["dang"] = None
         save_status()
         info(f"✅ Tự lái xong {name}: QA {score}/100 · mở editor để chỉnh: va editor {name}")
+        log_time(p.dir, "autopilot", t0, time.time() - t0, True, bao_gom_con=True)
         return name, st
     except Exception as e:  # noqa: BLE001
         st["loi"] = str(e)[-1200:]
         st["log"] = log[-5:]
         save_status()
+        log_time(p.dir, "autopilot", t0, time.time() - t0, False, bao_gom_con=True)
         raise
 
 
@@ -224,9 +233,10 @@ def main():
     ap.add_argument("--template")
     ap.add_argument("--muc-do", default="vua", choices=["it", "vua", "nhieu"])
     ap.add_argument("--khong-render", action="store_true")
+    ap.add_argument("--style", help="phong cách cả video, ví dụ chan-that (va style list)")
     a = ap.parse_args()
     try:
-        autopilot(a.src, a.brand, a.ten, a.template, a.muc_do, not a.khong_render)
+        autopilot(a.src, a.brand, a.ten, a.template, a.muc_do, not a.khong_render, style=a.style)
     except RuntimeError as e:
         die(str(e))
 
